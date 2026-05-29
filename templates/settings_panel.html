@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eagleon Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   THEME TOKENS
+════════════════════════════════════════ */
+:root {
+  --gold: #c9a84c;
+  --gold-lt: #e8c96a;
+  --gold-dk: #a07830;
+  --ga08: rgba(201,168,76,.08);
+  --ga15: rgba(201,168,76,.15);
+  --ga28: rgba(201,168,76,.28);
+  --danger: #e05555;
+  --green: #4ade80;
+  --blue: #60a5fa;
+  --transition: .2s cubic-bezier(.4,0,.2,1);
+}
+
+[data-theme="dark"] {
+  --bg:        #0b0b0e;
+  --backdrop:  rgba(0,0,0,.80);
+  --surface:   #131318;
+  --surface2:  #1a1a22;
+  --surface3:  #22222c;
+  --el:        #2a2a36;
+  --el2:       #333340;
+  --border:    rgba(255,255,255,.06);
+  --border2:   rgba(255,255,255,.11);
+  --tx:        #ebebE6;
+  --tx2:       rgba(235,235,230,.52);
+  --tx3:       rgba(235,235,230,.26);
+  --scrollbar: rgba(255,255,255,.1);
+}
+[data-theme="light"] {
+  --bg:        #f0ede6;
+  --backdrop:  rgba(0,0,0,.35);
+  --surface:   #faf9f5;
+  --surface2:  #f2efe7;
+  --surface3:  #ebe7dc;
+  --el:        #e3dfd4;
+  --el2:       #d8d3c6;
+  --border:    rgba(0,0,0,.07);
+  --border2:   rgba(0,0,0,.13);
+  --tx:        #1c1a14;
+  --tx2:       rgba(28,26,20,.52);
+  --tx3:       rgba(28,26,20,.32);
+  --scrollbar: rgba(0,0,0,.12);
+}
+
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { height:100%; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--tx);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ════════════════════════════════════════
+   DEMO BACKGROUND
+════════════════════════════════════════ */
+.demo-bg {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition);
+}
+.demo-bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 700px 500px at 20% 30%, rgba(201,168,76,.05) 0%, transparent 70%),
+    radial-gradient(ellipse 500px 400px at 80% 70%, rgba(201,168,76,.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+.demo-noise {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.open-btn {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dk));
+  border: none; border-radius: 10px;
+  color: #0b0b0e; font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 8px 28px rgba(201,168,76,.3);
+  transition: all var(--transition);
+}
+.open-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(201,168,76,.4); }
+.open-btn svg { width: 16px; height: 16px; }
+
+/* ════════════════════════════════════════
+   OVERLAY
+════════════════════════════════════════ */
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--backdrop);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s ease;
+  padding: 20px;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+/* ════════════════════════════════════════
+   SETTINGS PANEL
+════════════════════════════════════════ */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  width: 100%; max-width: 860px;
+  height: min(88vh, 700px);
+  display: flex;
+  box-shadow: 0 40px 120px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04);
+  overflow: hidden;
+  transform: scale(.96) translateY(12px);
+  transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s ease;
+  opacity: 0;
+}
+.overlay.open .panel { transform: scale(1) translateY(0); opacity: 1; }
+
+/* ── LEFT NAV ── */
+.panel-nav {
+  width: 220px; flex-shrink: 0;
+  background: var(--surface2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 24px 0 20px;
+  overflow-y: auto;
+  transition: background var(--transition);
+}
+.panel-nav::-webkit-scrollbar { width: 0; }
+
+.nav-header {
+  padding: 0 20px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 9px;
+  text-decoration: none;
+}
+.nav-logo { width: 28px; height: 28px; filter: drop-shadow(0 2px 6px rgba(201,168,76,.4)); }
+.nav-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--gold-lt); letter-spacing: .3px;
+}
+.nav-sub { font-size: 10px; color: var(--tx3); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 3px; }
+
+.nav-group { padding: 0 10px; margin-bottom: 4px; }
+.nav-group-lbl {
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--tx3); font-weight: 600;
+  padding: 10px 10px 5px; display: block;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 8px;
+  cursor: pointer; transition: all .15s;
+  color: var(--tx2); font-size: 13px; font-weight: 500;
+  border: 1px solid transparent;
+  position: relative;
+}
+.nav-item:hover { background: var(--surface3); color: var(--tx); }
+.nav-item.active {
+  background: var(--ga08); border-color: var(--ga15);
+  color: var(--gold-lt);
+}
+.nav-item .ni { width: 30px; height: 30px; border-radius: 7px; background: var(--el); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+.nav-item .ni svg { width: 13px; height: 13px; color: var(--tx3); transition: color .15s; }
+.nav-item:hover .ni { background: var(--surface3); }
+.nav-item:hover .ni svg,.nav-item.active .ni svg { color: var(--gold); }
+.nav-item.active .ni { background: var(--ga08); border-color: var(--ga15); }
+
+.nav-item .badge {
+  margin-left: auto; font-size: 9px; font-weight: 600; letter-spacing: .5px;
+  padding: 2px 6px; border-radius: 4px;
+  background: var(--ga08); border: 1px solid var(--ga15); color: var(--gold);
+}
+
+.nav-version { padding: 16px 20px 0; margin-top: auto; }
+.nav-version span { font-size: 11px; color: var(--tx3); }
+
+/* ── RIGHT CONTENT ── */
+.panel-content {
+  flex: 1; overflow-y: auto; padding: 28px 32px;
+  min-width: 0;
+  transition: background var(--transition);
+}
+.panel-content::-webkit-scrollbar { width: 4px; }
+.panel-content::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 4px; }
+
+/* Close button */
+.panel-close {
+  position: absolute; top: 16px; right: 16px; z-index: 10;
+  width: 30px; height: 30px; border-radius: 7px;
+  background: var(--el); border: 1px solid var(--border2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  color: var(--tx3); transition: all .15s;
+}
+.panel-close:hover { background: var(--el2); color: var(--tx); }
+.panel-close svg { width: 13px; height: 13px; }
+
+/* ── SECTIONS ── */
+.section { display: none; animation: secIn .25s cubic-bezier(.16,1,.3,1); }
+.section.active { display: block; }
+@keyframes secIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.sec-heading {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 700;
+  color: var(--tx); margin-bottom: 5px; letter-spacing: -.3px;
+}
+.sec-desc { font-size: 13px; color: var(--tx3); margin-bottom: 28px; line-height: 1.5; }
+
+/* Cards */
+.card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden; margin-bottom: 16px;
+  transition: background var(--transition), border var(--transition);
+}
+.card-title {
+  font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold); padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title svg { width: 12px; height: 12px; }
+
+.setting-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  transition: background .15s;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-row:hover { background: var(--surface3); }
+.setting-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: var(--el); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.setting-icon svg { width: 15px; height: 15px; color: var(--gold); }
+.setting-info { flex: 1; min-width: 0; }
+.setting-name { font-size: 13.5px; font-weight: 500; color: var(--tx); margin-bottom: 2px; }
+.setting-desc { font-size: 11.5px; color: var(--tx3); line-height: 1.4; }
+.setting-control { flex-shrink: 0; }
+
+/* ── TOGGLE ── */
+.toggle-wrap { position: relative; width: 44px; height: 24px; }
+.toggle-wrap input { display: none; }
+.toggle-track {
+  position: absolute; inset: 0;
+  background: var(--el2); border: 1px solid var(--border2);
+  border-radius: 12px; cursor: pointer; transition: all .25s;
+}
+.toggle-track::after {
+  content: ''; position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%; background: var(--tx3);
+  transition: all .25s; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+.toggle-wrap input:checked + .toggle-track {
+  background: var(--gold); border-color: var(--gold);
+}
+.toggle-wrap input:checked + .toggle-track::after {
+  left: 23px; background: #0b0b0e; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+}
+
+/* ── SELECT ── */
+.sel {
+  appearance: none;
+  background: var(--el); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 7px 32px 7px 12px;
+  color: var(--tx); font-family: 'DM Sans', sans-serif;
+  font-size: 13px; cursor: pointer; outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,.4)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  transition: border-color .2s;
+  min-width: 140px;
+}
+[data-theme="light"] .sel {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(0,0,0,.4)' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+.sel:focus { border-color: var(--ga28); box-shadow: 0 0 0 3px rgba(201,168,76,.08); }
+.sel option { background: var(--surface2); }
+
+/* ── SLIDER ── */
+.slider-wrap { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+.slider {
+  flex: 1; appearance: none; height: 4px;
+  background: var(--el2); border-radius: 2px; cursor: pointer; outline: none;
+}
+.slider::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,168,76,.2), 0 2px 6px rgba(0,0,0,.3);
+  cursor: pointer; transition: transform .15s;
+}
+.slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+.slider-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--gold); min-width: 28px; text-align: right;
+}
+
+/* ── SEGMENTED CONTROL ── */
+.seg-ctrl {
+  display: flex; gap: 2px;
+  background: var(--el); border: 1px solid var(--border2);
+  border-radius: 9px; padding: 3px;
+}
+.seg-btn {
+  padding: 5px 12px; border-radius: 6px; border: none;
+  background: transparent; color: var(--tx2);
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .18s; white-space: nowrap;
+}
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--gold-lt);
+  box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  border: 1px solid var(--ga15);
+}
+
+/* ── COLOR SWATCHES ── */
+.color-grid { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.swatch {
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: all .18s; position: relative;
+}
+.swatch:hover { transform: scale(1.15); }
+.swatch.active::after {
+  content: ''; position: absolute; inset: -4px;
+  border-radius: 50%; border: 2px solid currentColor;
+}
+.swatch-gold  { background: #c9a84c; color: #c9a84c; }
+.swatch-blue  { background: #60a5fa; color: #60a5fa; }
+.swatch-rose  { background: #f472b6; color: #f472b6; }
+.swatch-green { background: #4ade80; color: #4ade80; }
+.swatch-violet{ background: #a78bfa; color: #a78bfa; }
+.swatch-orange{ background: #fb923c; color: #fb923c; }
+
+/* ── THEME PREVIEW CARDS ── */
+.theme-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 4px; }
+.theme-card {
+  border-radius: 12px; border: 2px solid var(--border);
+  overflow: hidden; cursor: pointer; transition: all .2s; position: relative;
+}
+.theme-card:hover { border-color: var(--ga28); transform: translateY(-2px); }
+.theme-card.active { border-color: var(--gold); }
+.theme-card.active::after {
+  content: '✓';
+  position: absolute; top: 8px; right: 8px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gold); color: #0b0b0e;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.theme-preview { height: 64px; display: flex; align-items: flex-end; padding: 8px; gap: 4px; }
+.theme-dark .theme-preview  { background: #0b0b0e; }
+.theme-light .theme-preview { background: #f0ede6; }
+.tp-bar { height: 8px; border-radius: 4px; }
+.theme-dark .tp-bar  { background: #2a2a36; }
+.theme-light .tp-bar { background: #d8d3c6; }
+.tp-bar:first-child { flex: 1; }
+.tp-bar:last-child  { width: 30%; background: var(--gold) !important; }
+.theme-label { font-size: 12px; font-weight: 500; padding: 9px 12px; color: var(--tx); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
+.theme-dark  .theme-label { background: #131318; }
+.theme-light .theme-label { background: #faf9f5; color: #1c1a14; border-color: rgba(0,0,0,.07); }
+
+/* ── DANGER ZONE ── */
+.danger-card { background: rgba(224,85,85,.04); border: 1px solid rgba(224,85,85,.15); border-radius: 14px; overflow: hidden; margin-top: 8px; }
+.danger-card .card-title { color: var(--danger); border-color: rgba(224,85,85,.15); }
+
+/* ── BUTTONS ── */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .18s; border: 1px solid transparent; }
+.btn-ghost { background: var(--el); border-color: var(--border2); color: var(--tx2); }
+.btn-ghost:hover { background: var(--el2); color: var(--tx); border-color: var(--border2); }
+.btn-gold { background: linear-gradient(135deg,var(--gold),var(--gold-dk)); color: #0b0b0e; font-weight: 600; box-shadow: 0 4px 14px rgba(201,168,76,.25); }
+.btn-gold:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(201,168,76,.35); }
+.btn-danger { background: rgba(224,85,85,.08); border-color: rgba(224,85,85,.2); color: var(--danger); }
+.btn-danger:hover { background: rgba(224,85,85,.15); border-color: rgba(224,85,85,.35); }
+.btn svg { width: 13px; height: 13px; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Footer */
+.panel-footer {
+  border-top: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--surface2);
+  flex-shrink: 0;
+}
+
+.save-indicator { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx3); }
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: savedPulse 3s ease infinite; }
+@keyframes savedPulse { 0%,80%,100%{opacity:.5}40%{opacity:1} }
+
+/* Divider */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* Token badge */
+.token-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--ga08); border: 1px solid var(--ga15); border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold); }
+
+/* Notification strip */
+.notif-strip { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--ga08); border: 1px solid var(--ga15); border-radius: 10px; margin-bottom: 16px; font-size: 13px; color: var(--gold-lt); }
+.notif-strip svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+/* Textarea */
+.settings-textarea {
+  width: 100%; background: var(--el); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 10px 13px; color: var(--tx);
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  resize: vertical; min-height: 70px; outline: none; transition: border-color .2s;
+  line-height: 1.6;
+}
+.settings-textarea:focus { border-color: var(--ga28); }
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 11px 20px;
+  font-size: 13px; color: var(--tx);
+  box-shadow: 0 12px 32px rgba(0,0,0,.4);
+  opacity: 0; transition: all .3s; pointer-events: none; z-index: 999;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.gold { border-color: var(--ga15); color: var(--gold-lt); }
+.toast svg { width: 14px; height: 14px; }
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media(max-width:640px){
+  .panel { flex-direction: column; height:100%; border-radius:16px; }
+  .panel-nav { width:100%; flex-direction:row; overflow-x:auto; height:auto; padding:12px; border-right:none; border-bottom:1px solid var(--border); }
+  .nav-header,.nav-group-lbl,.nav-version { display:none; }
+  .nav-group { padding:0; display:flex; gap:4px; }
+  .nav-item { flex-direction:column; padding:6px; font-size:10px; gap:4px; min-width:56px; text-align:center; }
+  .nav-item .badge { display:none; }
+  .panel-content { padding:18px; }
+  .theme-cards { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="demo-bg">
+  <div class="demo-noise"></div>
+  <button class="open-btn" onclick="openSettings()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    Open Settings
+  </button>
+</div>
+
+<!-- ═══ SETTINGS OVERLAY ═══ -->
+<div class="overlay" id="settingsOverlay" onclick="overlayClick(event)">
+  <div class="panel" id="settingsPanel">
+
+    <!-- NAV -->
+    <nav class="panel-nav">
+      <div class="nav-header">
+        <a href="#" class="nav-brand">
+          <svg class="nav-logo" viewBox="0 0 80 80" fill="none"><defs><linearGradient id="nlg" x1="10" y1="0" x2="70" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0c878"/><stop offset="60%" stop-color="#c9a84c"/><stop offset="100%" stop-color="#8a6820"/></linearGradient></defs><path d="M40 12C34 12 22 16 10 26L18 28C14 32 10 38 8 44L20 40C18 48 20 56 24 62L30 54C32 60 36 66 40 70C44 66 48 60 50 54L56 62C60 56 62 48 60 40L72 44C70 38 66 32 62 28L70 26C58 16 46 12 40 12Z" fill="url(#nlg)" opacity=".95"/><path d="M40 10C36 10 30 13 28 18C26 23 28 27 32 29C30 31 29 33 30 35C31 37 33 38 35 38L40 36L45 38C47 38 49 37 50 35C51 33 50 31 48 29C52 27 54 23 52 18C50 13 44 10 40 10Z" fill="url(#nlg)"/><path d="M38 29L44 29L42 34L40 36L38 34Z" fill="#e8c96a"/><circle cx="40" cy="21" r="4" fill="#c9a84c"/><circle cx="40" cy="21" r="2" fill="#0b0b0e" opacity=".8"/></svg>
+          <div>
+            <div class="nav-title">Eagleon</div>
+            <div class="nav-sub">Settings</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-group-lbl">Interface</span>
+        <div class="nav-item active" data-sec="appearance" onclick="goSec(this)">
+          <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></div>
+          Appearance
+        </div>
+        <div class="nav-item" data-sec="chat" onclick="goSec(this)">
+          <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          Chat Settings
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-group-lbl">AI</span>
+        <div class="nav-item" data-sec="ai" onclick="goSec(this)">
+          <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+          AI Behavior
+        </div>
+        <div class="nav-item" data-sec="model" onclick="goSec(this)">
+          <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+          Model Settings
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-group-lbl">System</span>
+        <div class="nav-item" data-sec="notifications" onclick="goSec(this)">
+          <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div>
+          Notifications
+        </div>
+        <div class="nav-item" data-sec="privacy" onclick="goSec(this)">
+          <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          Privacy & Data
+        </div>
+        <div class="nav-item" data-sec="productivity" onclick="goSec(this)">
+          <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          Productivity
+        </div>
+        <div class="nav-item" data-sec="advanced" onclick="goSec(this)">
+          <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          Advanced
+          <span class="badge">DEV</span>
+        </div>
+      </div>
+
+      <div class="nav-version"><span>Eagleon v2.4.1</span></div>
+    </nav>
+
+    <!-- CONTENT WRAPPER -->
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;position:relative;">
+      <button class="panel-close" onclick="closeSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <div class="panel-content" id="panelContent">
+
+        <!-- ═══ APPEARANCE ═══ -->
+        <div class="section active" id="sec-appearance">
+          <h2 class="sec-heading">Appearance</h2>
+          <p class="sec-desc">Customize how Eagleon looks and feels.</p>
+
+          <!-- Theme toggle -->
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+              Theme
+            </div>
+            <div style="padding:16px 18px">
+              <div class="theme-cards">
+                <div class="theme-card theme-dark active" id="themeCardDark" onclick="setTheme('dark')">
+                  <div class="theme-preview"><div class="tp-bar"></div><div class="tp-bar"></div></div>
+                  <div class="theme-label">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                    Dark
+                  </div>
+                </div>
+                <div class="theme-card theme-light" id="themeCardLight" onclick="setTheme('light')">
+                  <div class="theme-preview"><div class="tp-bar"></div><div class="tp-bar"></div></div>
+                  <div class="theme-label">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    Light
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accent Color -->
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="19" cy="15" r="2.5"/><circle cx="7" cy="15" r="2.5"/><path d="M13.5 9L10 14l5.5 3.5M7 14l-.5-3.5L10 9"/></svg>
+              Accent Color
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Theme Color</div><div class="setting-desc">Choose the primary accent color</div></div>
+              <div class="setting-control">
+                <div class="color-grid">
+                  <div class="swatch swatch-gold active" onclick="selectColor(this,'#c9a84c')" title="Gold"></div>
+                  <div class="swatch swatch-blue" onclick="selectColor(this,'#60a5fa')" title="Blue"></div>
+                  <div class="swatch swatch-rose" onclick="selectColor(this,'#f472b6')" title="Rose"></div>
+                  <div class="swatch swatch-green" onclick="selectColor(this,'#4ade80')" title="Green"></div>
+                  <div class="swatch swatch-violet" onclick="selectColor(this,'#a78bfa')" title="Violet"></div>
+                  <div class="swatch swatch-orange" onclick="selectColor(this,'#fb923c')" title="Orange"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typography & Layout -->
+          <div class="card">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+              Typography & Layout
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Font Size</div><div class="setting-desc">Chat message text size</div></div>
+              <div class="setting-control">
+                <div class="seg-ctrl">
+                  <button class="seg-btn" onclick="segClick(this)">S</button>
+                  <button class="seg-btn active" onclick="segClick(this)">M</button>
+                  <button class="seg-btn" onclick="segClick(this)">L</button>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Compact Layout</div><div class="setting-desc">Reduce padding for denser chat view</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ CHAT SETTINGS ═══ -->
+        <div class="section" id="sec-chat">
+          <h2 class="sec-heading">Chat Settings</h2>
+          <p class="sec-desc">Control how conversations behave and appear.</p>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> Behavior</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Auto-scroll to latest</div><div class="setting-desc">Automatically scroll to newest messages</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Typing indicator</div><div class="setting-desc">Show animated dots when AI is generating</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Message timestamps</div><div class="setting-desc">Show time next to each message</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Formatting</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Markdown rendering</div><div class="setting-desc">Render bold, italic, headers in messages</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Syntax highlighting</div><div class="setting-desc">Colorize code blocks automatically</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Send shortcut</div><div class="setting-desc">Keyboard shortcut to send messages</div></div>
+              <div class="setting-control">
+                <div class="seg-ctrl">
+                  <button class="seg-btn active" onclick="segClick(this)">Enter</button>
+                  <button class="seg-btn" onclick="segClick(this)">Ctrl+Enter</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ AI BEHAVIOR ═══ -->
+        <div class="section" id="sec-ai">
+          <h2 class="sec-heading">AI Behavior</h2>
+          <p class="sec-desc">Tune how Eagleon responds and what it can do.</p>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg> Response Style</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Response length</div><div class="setting-desc">How verbose AI responses should be</div></div>
+              <div class="setting-control">
+                <div class="seg-ctrl">
+                  <button class="seg-btn" onclick="segClick(this)">Short</button>
+                  <button class="seg-btn active" onclick="segClick(this)">Medium</button>
+                  <button class="seg-btn" onclick="segClick(this)">Detailed</button>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+              <div class="setting-info">
+                <div class="setting-name">Creativity level <span id="tempVal" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold)">0.7</span></div>
+                <div class="setting-desc">Higher = more creative, lower = more precise</div>
+              </div>
+              <div class="setting-control">
+                <div class="slider-wrap" style="min-width:140px">
+                  <span style="font-size:11px;color:var(--tx3)">Precise</span>
+                  <input type="range" class="slider" min="0" max="1" step="0.1" value="0.7" oninput="document.getElementById('tempVal').textContent=parseFloat(this.value).toFixed(1);changed()">
+                  <span style="font-size:11px;color:var(--tx3)">Creative</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg> Capabilities</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Image generation</div><div class="setting-desc">Enable "generate image of..." commands</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Web search tool</div><div class="setting-desc">Let the AI search the internet live</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Code execution</div><div class="setting-desc">Run Python and JavaScript in sandbox</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ MODEL SETTINGS ═══ -->
+        <div class="section" id="sec-model">
+          <h2 class="sec-heading">Model Settings</h2>
+          <p class="sec-desc">Select the AI model powering your conversations.</p>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> Active Model</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Language model</div><div class="setting-desc">Powered by Groq for fast inference</div></div>
+              <div class="setting-control">
+                <select class="sel" onchange="changed()">
+                  <option value="llama-3.3-70b-versatile" selected>Llama 3.3 70B</option>
+                  <option value="llama-3.1-8b-instant">Llama 3.1 8B (Fast)</option>
+                  <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+                  <option value="gemma2-9b-it">Gemma 2 9B</option>
+                  <option value="gemma-7b-it">Gemma 7B</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+              <div class="setting-info">
+                <div class="setting-name">Max tokens <span id="tokenVal" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold)">2048</span></div>
+                <div class="setting-desc">Maximum length of AI responses</div>
+              </div>
+              <div class="setting-control">
+                <div class="slider-wrap" style="min-width:160px">
+                  <span style="font-size:11px;color:var(--tx3)">512</span>
+                  <input type="range" class="slider" min="512" max="8192" step="512" value="2048" oninput="document.getElementById('tokenVal').textContent=this.value;changed()">
+                  <span style="font-size:11px;color:var(--tx3)">8k</span>
+                </div>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Image model</div><div class="setting-desc">Model used for image generation</div></div>
+              <div class="setting-control">
+                <select class="sel" onchange="changed()">
+                  <option value="flux" selected>FLUX.1 (Pollinations)</option>
+                  <option value="flux-realism">FLUX Realism</option>
+                  <option value="stable-diffusion">Stable Diffusion XL</option>
+                  <option value="hf-flux">HF FLUX.1 Dev</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="notif-strip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Model changes take effect on the next conversation you start.
+          </div>
+        </div>
+
+        <!-- ═══ NOTIFICATIONS ═══ -->
+        <div class="section" id="sec-notifications">
+          <h2 class="sec-heading">Notifications</h2>
+          <p class="sec-desc">Choose how Eagleon alerts you.</p>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> Alert Settings</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Sound on response</div><div class="setting-desc">Play a subtle tone when AI finishes</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Desktop notifications</div><div class="setting-desc">System notifications when browser is hidden</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" onchange="requestNotifPermission(this)"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Error alerts</div><div class="setting-desc">Show toast when API errors occur</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ PRIVACY ═══ -->
+        <div class="section" id="sec-privacy">
+          <h2 class="sec-heading">Privacy & Data</h2>
+          <p class="sec-desc">Control how your data is stored and used.</p>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Data Storage</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Save conversation history</div><div class="setting-desc">Store chats in local SQLite database</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Usage analytics</div><div class="setting-desc">Anonymous usage data to improve the platform</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export & Backup</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Export conversations</div><div class="setting-desc">Download all chats as JSON or Markdown</div></div>
+              <div class="setting-control">
+                <div class="btn-row">
+                  <button class="btn btn-ghost" onclick="showToast('Exporting as JSON...','gold')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>JSON</button>
+                  <button class="btn btn-ghost" onclick="showToast('Exporting as Markdown...','gold')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>MD</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="danger-card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg> Danger Zone</div>
+            <div class="setting-row">
+              <div class="setting-icon" style="background:rgba(224,85,85,.08);border-color:rgba(224,85,85,.2)"><svg viewBox="0 0 24 24" fill="none" stroke="#e05555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></div>
+              <div class="setting-info"><div class="setting-name" style="color:var(--danger)">Delete all conversations</div><div class="setting-desc">Permanently remove all chat history from database</div></div>
+              <div class="setting-control">
+                <button class="btn btn-danger" onclick="confirmDelete()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                  Delete All
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ PRODUCTIVITY ═══ -->
+        <div class="section" id="sec-productivity">
+          <h2 class="sec-heading">Productivity</h2>
+          <p class="sec-desc">Features to enhance your workflow.</p>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Automation</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Auto-generate titles</div><div class="setting-desc">Automatically name conversations from first message</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Auto-save conversations</div><div class="setting-desc">Continuously save progress to database</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 7.5 19.79 19.79 0 01.22 1H3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L4.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Pin important chats</div><div class="setting-desc">Allow pinning conversations to the top of sidebar</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" checked onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ ADVANCED ═══ -->
+        <div class="section" id="sec-advanced">
+          <h2 class="sec-heading">Advanced</h2>
+          <p class="sec-desc">Developer tools and debug options.</p>
+
+          <div class="notif-strip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            These settings are intended for developers. Changes may affect stability.
+          </div>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Developer Mode</div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Developer mode</div><div class="setting-desc">Enable extra logging and diagnostic tools</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+              <div class="setting-info">
+                <div class="setting-name">Show token usage</div>
+                <div class="setting-desc">Display token count per message <span class="token-badge">~1,240 / 8,192</span></div>
+              </div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+              <div class="setting-info"><div class="setting-name">Debug logs</div><div class="setting-desc">Print agent calls and API responses to console</div></div>
+              <div class="setting-control"><label class="toggle-wrap"><input type="checkbox" onchange="changed()"><div class="toggle-track"></div></label></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg> API Configuration</div>
+            <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+              <div style="display:flex;align-items:center;gap:14px;width:100%">
+                <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+                <div class="setting-info"><div class="setting-name">Groq API key</div><div class="setting-desc">From .env file — do not share</div></div>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx3)">gsk_***...***KSp</span>
+              </div>
+            </div>
+            <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+              <div style="display:flex;align-items:center;gap:14px;width:100%">
+                <div class="setting-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+                <div class="setting-info"><div class="setting-name">System prompt override</div><div class="setting-desc">Custom system message appended to all agents</div></div>
+              </div>
+              <textarea class="settings-textarea" placeholder="e.g. Always respond in English. Be concise. Avoid markdown in casual replies..."></textarea>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end panel-content -->
+
+      <!-- FOOTER -->
+      <div class="panel-footer">
+        <div class="save-indicator">
+          <div class="save-dot"></div>
+          <span id="saveStatus">All changes saved</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="resetSettings()">Reset to defaults</button>
+          <button class="btn btn-gold" onclick="saveSettings()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════ */
+function goSec(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  const sec = el.dataset.sec;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + sec).classList.add('active');
+  document.getElementById('panelContent').scrollTop = 0;
+}
+
+/* ════════════════════════════════════════
+   OPEN / CLOSE
+════════════════════════════════════════ */
+function openSettings() {
+  document.getElementById('settingsOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSettings() {
+  document.getElementById('settingsOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function overlayClick(e) {
+  if (e.target === document.getElementById('settingsOverlay')) closeSettings();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+
+/* ════════════════════════════════════════
+   THEME
+════════════════════════════════════════ */
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('themeCardDark').classList.toggle('active', theme === 'dark');
+  document.getElementById('themeCardLight').classList.toggle('active', theme === 'light');
+  // Persist
+  try { localStorage.setItem('eagleon-theme', theme); } catch(e) {}
+  changed();
+  showToast(theme === 'dark' ? '🌙 Dark mode enabled' : '☀️ Light mode enabled', 'gold');
+}
+
+// Load saved theme
+try {
+  const saved = localStorage.getItem('eagleon-theme');
+  if (saved) setTheme(saved);
+} catch(e) {}
+
+/* ════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════ */
+function segClick(btn) {
+  const group = btn.closest('.seg-ctrl');
+  group.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  changed();
+}
+
+function selectColor(el, color) {
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  // Update CSS variables (simplified - only updating gold-like vars)
+  document.documentElement.style.setProperty('--gold', color);
+  const lighterColor = color + 'cc';
+  changed();
+  showToast('Accent color updated', 'gold');
+}
+
+let unsaved = false;
+function changed() {
+  unsaved = true;
+  document.getElementById('saveStatus').textContent = 'Unsaved changes';
+  document.getElementById('saveStatus').style.color = 'var(--gold)';
+}
+
+function saveSettings() {
+  unsaved = false;
+  document.getElementById('saveStatus').textContent = 'All changes saved';
+  document.getElementById('saveStatus').style.color = '';
+  showToast('Settings saved successfully', 'gold');
+  // Here you could POST to /api/settings in Flask
+}
+
+function resetSettings() {
+  if (!confirm('Reset all settings to defaults?')) return;
+  setTheme('dark');
+  document.documentElement.style.removeProperty('--gold');
+  document.querySelectorAll('.toggle-wrap input').forEach((inp, i) => {
+    // Reset defaults
+    inp.checked = [true, true, true, false, true, true, true, true, false, false, true, true, true, true].includes(i);
+  });
+  showToast('Settings reset to defaults');
+  changed();
+}
+
+function requestNotifPermission(checkbox) {
+  if (checkbox.checked && 'Notification' in window) {
+    Notification.requestPermission().then(perm => {
+      if (perm !== 'granted') {
+        checkbox.checked = false;
+        showToast('Notification permission denied', '');
+      } else {
+        showToast('Desktop notifications enabled', 'gold');
+        changed();
+      }
+    });
+  } else {
+    changed();
+  }
+}
+
+function confirmDelete() {
+  if (confirm('⚠️ This will permanently delete ALL conversation history from the database.\n\nThis cannot be undone. Continue?')) {
+    fetch('/api/sessions', { method: 'DELETE' })
+      .then(() => showToast('All conversations deleted'))
+      .catch(() => showToast('Would delete all chats (demo mode)', 'gold'));
+  }
+}
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  const icon = type === 'gold'
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+  t.innerHTML = icon + msg;
+  t.className = 'toast' + (type === 'gold' ? ' gold' : '') + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Auto-open on load for demo
+window.addEventListener('load', () => {
+  setTimeout(openSettings, 300);
+});
+</script>
+</body>
+</html>

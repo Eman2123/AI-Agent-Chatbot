@@ -1,0 +1,1734 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier — Design Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#f2f2f2',
+                        fg: '#111111',
+                        muted: '#b6b5b5',
+                        mutedDark: '#838282',
+                        border: '#1e1e1e',
+                        cardBg: '#ffffff',
+                        gray1: '#bfbfbf',
+                        gray2: '#c9c9c9',
+                        gray3: '#d1d1d1',
+                        gray4: '#d9d9d9',
+                        footerBg: '#1e1e1e',
+                        footerText: '#f6f6f6',
+                    },
+                    fontFamily: {
+                        clash: ['"Clash Display"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+                        satoshi: ['"Satoshi"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+                        serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ===== Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Satoshi', 'Helvetica Neue', Arial, sans-serif;
+            background: #f2f2f2;
+            color: #111111;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* ===== Navigation ===== */
+        .site-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 80px;
+            background: rgba(242, 242, 242, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(30, 30, 30, 0.06);
+        }
+        .nav-link {
+            font-family: 'Satoshi', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #111111;
+            text-decoration: none;
+            transition: color 120ms ease;
+        }
+        .nav-link:hover { color: #b6b5b5; }
+        .nav-cta {
+            font-family: 'Satoshi', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 10px 24px;
+            border-radius: 9999px;
+            border: 1px solid #1e1e1e;
+            background: transparent;
+            color: #111111;
+            cursor: pointer;
+            transition: background 300ms ease, color 300ms ease;
+        }
+        .nav-cta:hover {
+            background: #1e1e1e;
+            color: #f2f2f2;
+        }
+
+        /* ===== Hero / Echo Stack ===== */
+        .hero-section {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .echo-container {
+            position: relative;
+            display: inline-block;
+            line-height: 0.9;
+        }
+        .echo-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            user-select: none;
+            font-family: 'Clash Display', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            line-height: 0.9;
+            white-space: nowrap;
+        }
+        .echo-foreground {
+            position: relative;
+            z-index: 5;
+            font-family: 'Clash Display', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            line-height: 0.9;
+            color: #111111;
+            white-space: nowrap;
+        }
+        .hero-sub {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 400;
+            font-size: 15px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #838282;
+            margin-top: 32px;
+            text-align: center;
+        }
+
+        /* ===== Section Label ===== */
+        .section-label {
+            font-family: 'Satoshi', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #b6b5b5;
+        }
+
+        /* ===== Hairline Divider ===== */
+        .hairline {
+            width: 1px;
+            height: 60px;
+            background: rgba(30, 30, 30, 0.1);
+            margin: 0 auto;
+        }
+
+        /* ===== Philosophy Quote ===== */
+        .philosophy-quote {
+            font-family: 'Clash Display', sans-serif;
+            font-weight: 700;
+            font-size: clamp(28px, 4vw, 56px);
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            color: #111111;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .philosophy-quote em {
+            font-family: 'DM Serif Display', serif;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        /* ===== Philosophy Grid ===== */
+        .philosophy-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-top: 64px;
+        }
+        .philosophy-card h3 {
+            font-family: 'Clash Display', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            color: #111111;
+        }
+        .philosophy-card p {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 400;
+            font-size: 15px;
+            line-height: 1.65;
+            color: #838282;
+        }
+
+        /* ===== Showcase Grid ===== */
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+        }
+        .showcase-card {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .showcase-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(20%);
+            clip-path: inset(100% 0 0 0);
+            transition: clip-path 700ms cubic-bezier(0.77, 0, 0.175, 1),
+                        filter 500ms ease,
+                        transform 700ms cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .showcase-img.revealed {
+            clip-path: inset(0 0 0 0);
+        }
+        .showcase-card:hover .showcase-img.revealed {
+            filter: grayscale(0%);
+            transform: scale(1.05);
+        }
+
+        /* Showcase card variants */
+        .card-large-rect {
+            grid-column: span 8;
+            border-radius: 4px;
+            height: 420px;
+        }
+        .card-pill {
+            grid-column: span 4;
+            border-radius: 9999px;
+            height: 420px;
+        }
+        .card-circle {
+            grid-column: span 5;
+            border-radius: 50%;
+            aspect-ratio: 1;
+            margin-top: -40px;
+        }
+        .card-wide-rect {
+            grid-column: span 7;
+            border-radius: 4px;
+            height: 360px;
+        }
+
+        /* Pill overlay */
+        .pill-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 500ms ease;
+            z-index: 2;
+        }
+        .card-pill:hover .pill-overlay { opacity: 1; }
+        .pill-overlay-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-family: 'Satoshi', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            backdrop-filter: blur(4px);
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        /* ===== Service Cards ===== */
+        .service-card {
+            border: 1px solid rgba(30, 30, 30, 0.1);
+            border-radius: 8px;
+            padding: 40px 32px;
+            background: transparent;
+            transition: background 400ms ease, border-color 400ms ease;
+            cursor: pointer;
+        }
+        .service-card:hover {
+            background: #ffffff;
+            border-color: rgba(30, 30, 30, 0.18);
+        }
+        .service-icon-box {
+            width: 64px;
+            height: 64px;
+            border: 1px solid rgba(30, 30, 30, 0.12);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 28px;
+            transition: transform 400ms cubic-bezier(0.77, 0, 0.175, 1),
+                        border-color 400ms ease;
+        }
+        .service-card:hover .service-icon-box {
+            transform: rotate(12deg);
+            border-color: rgba(30, 30, 30, 0.25);
+        }
+        .service-card h3 {
+            font-family: 'Clash Display', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+        }
+        .service-card p {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 400;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #838282;
+            margin-bottom: 28px;
+        }
+        .service-cta {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #111111;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: gap 300ms ease;
+        }
+        .service-card:hover .service-cta { gap: 14px; }
+        .service-cta svg {
+            width: 16px;
+            height: 16px;
+            stroke: #111111;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* ===== Footer ===== */
+        .site-footer {
+            background: #1e1e1e;
+            border-top: 1px solid rgba(246, 246, 246, 0.05);
+            color: rgba(246, 246, 246, 0.6);
+        }
+        .footer-heading {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(246, 246, 246, 0.9);
+            margin-bottom: 20px;
+        }
+        .footer-link {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 400;
+            font-size: 14px;
+            color: rgba(246, 246, 246, 0.5);
+            text-decoration: none;
+            transition: color 200ms ease;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .footer-link:hover { color: rgba(246, 246, 246, 0.9); }
+        .footer-contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .footer-contact-item svg {
+            width: 16px;
+            height: 16px;
+            stroke: rgba(246, 246, 246, 0.4);
+            stroke-width: 1.5;
+            fill: none;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .footer-contact-item span {
+            font-family: 'Satoshi', sans-serif;
+            font-weight: 400;
+            font-size: 14px;
+            color: rgba(246, 246, 246, 0.5);
+            line-height: 1.5;
+        }
+
+        /* ===== Animations ===== */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 800ms cubic-bezier(0.77, 0, 0.175, 1),
+                        transform 800ms cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1024px) {
+            .philosophy-grid { grid-template-columns: 1fr; gap: 40px; }
+            .card-large-rect { grid-column: span 12; height: 300px; }
+            .card-pill { grid-column: span 12; height: 400px; }
+            .card-circle { grid-column: span 6; }
+            .card-wide-rect { grid-column: span 6; height: 300px; }
+            .services-grid { grid-template-columns: 1fr !important; }
+            .footer-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 40px !important; }
+        }
+        @media (max-width: 640px) {
+            .echo-foreground, .echo-layer { font-size: clamp(48px, 14vw, 100px) !important; }
+            .showcase-grid { grid-template-columns: 1fr; }
+            .card-large-rect, .card-pill, .card-circle, .card-wide-rect {
+                grid-column: span 1;
+                border-radius: 4px;
+                height: 280px;
+            }
+            .card-pill { border-radius: 9999px; height: 360px; }
+            .footer-grid { grid-template-columns: 1fr !important; }
+            .nav-links-desktop { display: none !important; }
+        }
+
+        /* ===== Reduced Motion ===== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+                clip-path: inset(0 0 0 0) !important;
+            }
+            .fade-up { opacity: 1; transform: none; }
+        }
+
+        /* Focus visible */
+        :focus-visible {
+            outline: 2px solid #111111;
+            outline-offset: 3px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Navigation ===== -->
+    <nav class="site-nav" role="navigation" aria-label="Main navigation">
+        <div class="max-w-[1400px] mx-auto px-6 h-full flex items-center justify-between">
+            <a href="#" class="font-clash font-bold text-lg tracking-tight text-fg" style="letter-spacing:-0.03em;">Atelier</a>
+            <div class="nav-links-desktop flex items-center gap-8">
+                <a href="#philosophy" class="nav-link">Philosophy</a>
+                <a href="#showcase" class="nav-link">Work</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#" class="nav-link">Journal</a>
+            </div>
+            <button class="nav-cta" aria-label="Get in touch">Get in Touch</button>
+        </div>
+    </nav>
+
+    <main>
+        <!-- ===== Hero Section ===== -->
+        <section class="hero-section" aria-label="Hero">
+            <div class="flex flex-col items-center">
+                <div class="echo-container" id="echoContainer">
+                    <!-- Echo layers (back to front) -->
+                    <span class="echo-layer" data-echo="4" style="color:#d9d9d9; transform:translate(-0.16em,-0.16em); font-size:clamp(72px,11vw,180px);">ATELIER</span>
+                    <span class="echo-layer" data-echo="3" style="color:#d1d1d1; transform:translate(-0.12em,-0.12em); font-size:clamp(72px,11vw,180px);">ATELIER</span>
+                    <span class="echo-layer" data-echo="2" style="color:#c9c9c9; transform:translate(-0.08em,-0.08em); font-size:clamp(72px,11vw,180px);">ATELIER</span>
+                    <span class="echo-layer" data-echo="1" style="color:#bfbfbf; transform:translate(-0.04em,-0.04em); font-size:clamp(72px,11vw,180px);">ATELIER</span>
+                    <!-- Foreground -->
+                    <span class="echo-foreground" style="font-size:clamp(72px,11vw,180px);">ATELIER</span>
+                </div>
+                <p class="hero-sub">Design Studio &mdash; New York</p>
+            </div>
+        </section>
+
+        <!-- ===== Philosophy Section ===== -->
+        <section id="philosophy" class="py-32" aria-label="Philosophy">
+            <div class="max-w-[1100px] mx-auto px-6">
+                <div class="fade-up">
+                    <span class="section-label">01 &mdash; Philosophy</span>
+                    <div class="hairline mt-8 mb-10"></div>
+                </div>
+                <blockquote class="philosophy-quote fade-up">
+                    Design is the <em>silent</em> ambassador of your vision, transforming intent into tangible experience.
+                </blockquote>
+                <div class="philosophy-grid fade-up">
+                    <div class="philosophy-card">
+                        <h3>Precision</h3>
+                        <p>Every detail is intentional. We craft each element with meticulous attention, ensuring nothing is left to chance or compromise.</p>
+                    </div>
+                    <div class="philosophy-card">
+                        <h3>Restraint</h3>
+                        <p>We believe in the power of subtraction. The most impactful design often comes from knowing what to remove, not what to add.</p>
+                    </div>
+                    <div class="philosophy-card">
+                        <h3>Timelessness</h3>
+                        <p>Trends fade, principles endure. Our work is built on foundations that outlast seasonal aesthetics and fleeting tastes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Showcase Section ===== -->
+        <section id="showcase" class="pb-32" aria-label="Selected work">
+            <div class="max-w-[1400px] mx-auto px-6">
+                <div class="flex items-end justify-between mb-12 fade-up">
+                    <div>
+                        <span class="section-label">02 &mdash; Selected Work</span>
+                        <h2 class="font-clash font-bold text-fg mt-3" style="font-size:clamp(32px,4vw,52px); letter-spacing:-0.04em; line-height:1;">Recent Projects</h2>
+                    </div>
+                    <a href="#" class="service-cta hidden sm:inline-flex">View All <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+                </div>
+                <div class="showcase-grid">
+                    <!-- Large 8-column rectangle -->
+                    <div class="showcase-card card-large-rect">
+                        <img src="https://picsum.photos/seed/atelier-arch01/900/500.jpg" alt="Architectural detail project" class="showcase-img" loading="lazy">
+                    </div>
+                    <!-- Pill-shaped 4-column -->
+                    <div class="showcase-card card-pill">
+                        <img src="https://picsum.photos/seed/atelier-form02/500/800.jpg" alt="Form study project" class="showcase-img" loading="lazy">
+                        <div class="pill-overlay">
+                            <div class="pill-overlay-circle">View</div>
+                        </div>
+                    </div>
+                    <!-- Circular 5-column -->
+                    <div class="showcase-card card-circle">
+                        <img src="https://picsum.photos/seed/atelier-circ03/700/700.jpg" alt="Circular composition project" class="showcase-img" loading="lazy">
+                    </div>
+                    <!-- Wide 7-column rectangle -->
+                    <div class="showcase-card card-wide-rect">
+                        <img src="https://picsum.photos/seed/atelier-wide04/1000/500.jpg" alt="Wide format editorial project" class="showcase-img" loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Services Section ===== -->
+        <section id="services" class="pb-32" aria-label="Services">
+            <div class="max-w-[1100px] mx-auto px-6">
+                <div class="fade-up mb-12">
+                    <span class="section-label">03 &mdash; Services</span>
+                    <h2 class="font-clash font-bold text-fg mt-3" style="font-size:clamp(32px,4vw,52px); letter-spacing:-0.04em; line-height:1;">What We Do</h2>
+                </div>
+                <div class="services-grid fade-up" style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px;">
+                    <!-- Card 1 -->
+                    <article class="service-card" tabindex="0" role="button" aria-label="Brand Identity service">
+                        <div class="service-icon-box">
+                            <!-- Geometric: circle + cross -->
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#111111" stroke-width="1.5">
+                                <circle cx="14" cy="14" r="10"/>
+                                <line x1="14" y1="4" x2="14" y2="24"/>
+                                <line x1="4" y1="14" x2="24" y2="14"/>
+                            </svg>
+                        </div>
+                        <h3>Brand Identity</h3>
+                        <p>Strategic positioning through visual systems that communicate with clarity and conviction across every touchpoint.</p>
+                        <a href="#" class="service-cta" onclick="event.stopPropagation();">
+                            Explore
+                            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </a>
+                    </article>
+                    <!-- Card 2 -->
+                    <article class="service-card" tabindex="0" role="button" aria-label="Digital Experience service">
+                        <div class="service-icon-box">
+                            <!-- Geometric: overlapping squares -->
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#111111" stroke-width="1.5">
+                                <rect x="3" y="3" width="16" height="16" rx="1"/>
+                                <rect x="9" y="9" width="16" height="16" rx="1"/>
+                            </svg>
+                        </div>
+                        <h3>Digital Experience</h3>
+                        <p>Interfaces and interactions designed to feel inevitable — as if they couldn't possibly exist any other way.</p>
+                        <a href="#" class="service-cta" onclick="event.stopPropagation();">
+                            Explore
+                            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </a>
+                    </article>
+                    <!-- Card 3 -->
+                    <article class="service-card" tabindex="0" role="button" aria-label="Art Direction service">
+                        <div class="service-icon-box">
+                            <!-- Geometric: triangle + line -->
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#111111" stroke-width="1.5">
+                                <polygon points="14,4 26,24 2,24"/>
+                                <line x1="2" y1="24" x2="26" y2="24"/>
+                            </svg>
+                        </div>
+                        <h3>Art Direction</h3>
+                        <p>Curating visual narratives that elevate brands beyond the ordinary into the extraordinary and unforgettable.</p>
+                        <a href="#" class="service-cta" onclick="event.stopPropagation();">
+                            Explore
+                            <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </a>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="max-w-[1400px] mx-auto px-6 pt-20 pb-10">
+            <div class="footer-grid" style="display:grid; grid-template-columns:2fr 1fr 1fr 1.5fr; gap:60px;">
+                <!-- Brand column -->
+                <div>
+                    <span class="font-clash font-bold text-2xl tracking-tight" style="color:rgba(246,246,246,0.9); letter-spacing:-0.03em;">Atelier</span>
+                    <p class="mt-5" style="font-family:'Satoshi',sans-serif; font-weight:400; font-size:14px; line-height:1.7; color:rgba(246,246,246,0.45); max-width:300px;">
+                        A design studio specializing in brand identity, digital experiences, and art direction for discerning clients who value craft over convention.
+                    </p>
+                </div>
+                <!-- Navigation column -->
+                <div>
+                    <h4 class="footer-heading">Navigation</h4>
+                    <a href="#philosophy" class="footer-link">Philosophy</a>
+                    <a href="#showcase" class="footer-link">Work</a>
+                    <a href="#services" class="footer-link">Services</a>
+                    <a href="#" class="footer-link">Journal</a>
+                </div>
+                <!-- Company column -->
+                <div>
+                    <h4 class="footer-heading">Company</h4>
+                    <a href="#" class="footer-link">About</a>
+                    <a href="#" class="footer-link">Careers</a>
+                    <a href="#" class="footer-link">Press</a>
+                    <a href="#" class="footer-link">Contact</a>
+                </div>
+                <!-- Contact column -->
+                <div>
+                    <h4 class="footer-heading">Contact</h4>
+                    <div class="footer-contact-item">
+                        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,4 12,13 2,4"/></svg>
+                        <span>hello@atelier.studio</span>
+                    </div>
+                    <div class="footer-contact-item">
+                        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+                        <span>+1 (555) 000-0000</span>
+                    </div>
+                    <div class="footer-contact-item">
+                        <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>247 West 35th Street<br>New York, NY 10001</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Bottom bar -->
+            <div style="border-top:1px solid rgba(246,246,246,0.06); margin-top:60px; padding-top:24px;" class="flex items-center justify-between flex-wrap gap-4">
+                <span style="font-family:'Satoshi',sans-serif; font-size:13px; color:rgba(246,246,246,0.3);">&copy; 2024 Atelier. All rights reserved.</span>
+                <span style="font-family:'Satoshi',sans-serif; font-size:13px; color:rgba(246,246,246,0.3);">Crafted with precision.</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* ===== Echo Stack Parallax ===== */
+        const echoContainer = document.getElementById('echoContainer');
+        const echoLayers = echoContainer.querySelectorAll('.echo-layer');
+
+        // Base offsets in em
+        const baseOffsets = [
+            { x: -0.04, y: -0.04 },
+            { x: -0.08, y: -0.08 },
+            { x: -0.12, y: -0.12 },
+            { x: -0.16, y: -0.16 }
+        ];
+
+        // Get current font-size in px for em-to-px conversion
+        function getEchoFontSize() {
+            return parseFloat(getComputedStyle(document.querySelector('.echo-foreground')).fontSize);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            const mx = (e.clientX / window.innerWidth - 0.5) * 2;  // -1 to 1
+            const my = (e.clientY / window.innerHeight - 0.5) * 2;
+            const fs = getEchoFontSize();
+
+            echoLayers.forEach((layer, i) => {
+                const parallaxFactor = (i + 1) * 4; // px offset per unit mouse
+                const bx = baseOffsets[i].x * fs;
+                const by = baseOffsets[i].y * fs;
+                layer.style.transform = `translate(${bx + mx * parallaxFactor}px, ${by + my * parallaxFactor}px)`;
+            });
+        });
+
+        /* ===== Scroll Reveal: Fade Up ===== */
+        const fadeEls = document.querySelectorAll('.fade-up');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    fadeObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+        fadeEls.forEach(el => fadeObserver.observe(el));
+
+        /* ===== Scroll Reveal: Image Clip-Path ===== */
+        const showcaseImgs = document.querySelectorAll('.showcase-img');
+        const imgObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    // Stagger reveal slightly based on position in grid
+                    const card = entry.target.parentElement;
+                    const allCards = [...card.parentElement.children];
+                    const idx = allCards.indexOf(card);
+                    entry.target.style.transitionDelay = `${idx * 120}ms`;
+                    entry.target.classList.add('revealed');
+                    imgObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+        showcaseImgs.forEach(img => imgObserver.observe(img));
+
+        /* ===== Nav scroll indicator ===== */
+        const nav = document.querySelector('.site-nav');
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            if (scrollY > 100) {
+                nav.style.boxShadow = '0 1px 20px rgba(0,0,0,0.04)';
+            } else {
+                nav.style.boxShadow = 'none';
+            }
+            lastScroll = scrollY;
+        }, { passive: true });
+    </script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FORGE — Elite Fitness Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forge: {
+              black: '#0A0A0A',
+              dark: '#111111',
+              gray: '#1A1A1A',
+              mid: '#2A2A2A',
+              border: '#333333',
+              silver: '#C0C0C0',
+              muted: '#888888',
+              orange: '#FF5500',
+              orangeLight: '#FF7733',
+              orangeDark: '#CC4400',
+            }
+          },
+          fontFamily: {
+            heading: ['Oswald', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #0A0A0A; color: #e0e0e0; }
+    .font-heading { font-family: 'Oswald', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .hero-overlay {
+      background: linear-gradient(135deg, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.7) 40%, rgba(10,10,10,0.4) 100%);
+    }
+    .orange-glow {
+      box-shadow: 0 0 30px rgba(255,85,0,0.3), 0 0 60px rgba(255,85,0,0.1);
+    }
+    .orange-glow-sm {
+      box-shadow: 0 0 15px rgba(255,85,0,0.2);
+    }
+    .card-hover { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-hover:hover { transform: translateY(-4px); border-color: #FF5500; }
+    .card-hover:hover .card-accent { opacity: 1; }
+    .card-accent { opacity: 0; transition: opacity 0.4s ease; }
+
+    .img-bw { filter: grayscale(100%) contrast(1.2); transition: filter 0.5s ease; }
+    .img-bw:hover { filter: grayscale(60%) contrast(1.1); }
+
+    .text-gradient {
+      background: linear-gradient(135deg, #FF5500, #FF7733);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .noise-bg {
+      position: relative;
+    }
+    .noise-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, transparent, #333, transparent);
+    }
+
+    @keyframes pulse-orange {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,85,0,0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(255,85,0,0); }
+    }
+    .pulse-cta { animation: pulse-orange 2s infinite; }
+
+    .coach-img-wrapper::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 60%;
+      background: linear-gradient(to top, #0A0A0A, transparent);
+      pointer-events: none;
+    }
+
+    .curriculum-card {
+      background: linear-gradient(180deg, #1A1A1A 0%, #111111 100%);
+    }
+
+    .mobile-menu { transform: translateX(100%); transition: transform 0.3s ease; }
+    .mobile-menu.open { transform: translateX(0); }
+
+    .marquee-track {
+      display: flex;
+      animation: marquee 20s linear infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body class="noise-bg">
+
+  <!-- NAVIGATION -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="background: rgba(10,10,10,0.9); backdrop-filter: blur(12px);">
+    <div class="max-w-[1400px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-forge-orange flex items-center justify-center">
+          <span class="font-heading font-bold text-white text-sm">F</span>
+        </div>
+        <span class="font-heading font-bold text-white text-xl tracking-wider">FORGE</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#curriculum" class="text-xs font-medium uppercase tracking-widest text-forge-muted hover:text-forge-orange transition-colors duration-200">Programs</a>
+        <a href="#coaches" class="text-xs font-medium uppercase tracking-widest text-forge-muted hover:text-forge-orange transition-colors duration-200">Coaches</a>
+        <a href="#stories" class="text-xs font-medium uppercase tracking-widest text-forge-muted hover:text-forge-orange transition-colors duration-200">Results</a>
+        <a href="#trial" class="bg-forge-orange hover:bg-forge-orangeLight text-white text-xs font-semibold uppercase tracking-wider px-5 py-2.5 transition-colors duration-200">
+          Book Trial
+        </a>
+      </div>
+      <button id="menuBtn" class="md:hidden text-white" aria-label="Menu">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div id="mobileMenu" class="mobile-menu fixed inset-0 z-[60] bg-forge-black flex flex-col">
+    <div class="flex items-center justify-between px-4 h-16">
+      <span class="font-heading font-bold text-white text-xl tracking-wider">FORGE</span>
+      <button id="closeMenu" class="text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+    </div>
+    <div class="flex flex-col items-center justify-center flex-1 gap-8">
+      <a href="#curriculum" class="mobile-link font-heading text-3xl uppercase tracking-wider text-forge-muted hover:text-forge-orange transition-colors">Programs</a>
+      <a href="#coaches" class="mobile-link font-heading text-3xl uppercase tracking-wider text-forge-muted hover:text-forge-orange transition-colors">Coaches</a>
+      <a href="#stories" class="mobile-link font-heading text-3xl uppercase tracking-wider text-forge-muted hover:text-forge-orange transition-colors">Results</a>
+      <a href="#trial" class="mobile-link bg-forge-orange text-white font-heading text-lg uppercase tracking-wider px-8 py-3 mt-4">Book Trial</a>
+    </div>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section class="relative min-h-screen flex items-center overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="https://picsum.photos/seed/darkgym77/1920/1080.jpg" alt="Hero" class="w-full h-full object-cover img-bw" style="filter: grayscale(100%) contrast(1.3) brightness(0.4);">
+      <div class="hero-overlay absolute inset-0"></div>
+    </div>
+    <div class="relative z-10 max-w-[1400px] mx-auto px-4 md:px-6 pt-20 pb-12 w-full">
+      <div class="grid lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+        <!-- Left: Brand Statement -->
+        <div class="lg:col-span-5 flex flex-col justify-end">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-[1px] bg-forge-orange"></div>
+            <span class="text-forge-orange text-[10px] font-semibold uppercase tracking-[0.2em]">Est. 2019 — Elite Training</span>
+          </div>
+          <h1 class="font-heading font-bold text-5xl sm:text-6xl lg:text-7xl xl:text-8xl text-white uppercase leading-[0.9] tracking-tight">
+            Forge<br>
+            <span class="text-gradient">Your</span><br>
+            Legacy
+          </h1>
+          <p class="text-forge-muted text-sm leading-relaxed mt-5 max-w-md">
+            Where discipline meets science. We don't do casual. Every rep, every drop of sweat, every session is engineered for transformation. This is not a gym — it's a forge.
+          </p>
+          <div class="flex items-center gap-4 mt-6">
+            <a href="#trial" class="bg-forge-orange hover:bg-forge-orangeLight text-white text-xs font-bold uppercase tracking-wider px-7 py-3.5 orange-glow pulse-cta transition-all duration-200 inline-flex items-center gap-2">
+              Start Your Trial <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+            <a href="#curriculum" class="border border-forge-border hover:border-forge-orange text-forge-silver text-xs font-semibold uppercase tracking-wider px-6 py-3.5 transition-all duration-200">
+              View Programs
+            </a>
+          </div>
+          <!-- Stats Row -->
+          <div class="flex items-center gap-6 mt-8">
+            <div>
+              <div class="font-heading font-bold text-2xl text-white">2,400+</div>
+              <div class="text-forge-muted text-[10px] uppercase tracking-wider mt-0.5">Members</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div>
+              <div class="font-heading font-bold text-2xl text-white">18</div>
+              <div class="text-forge-muted text-[10px] uppercase tracking-wider mt-0.5">Elite Coaches</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div>
+              <div class="font-heading font-bold text-2xl text-white">97%</div>
+              <div class="text-forge-muted text-[10px] uppercase tracking-wider mt-0.5">Retention Rate</div>
+            </div>
+          </div>
+        </div>
+        <!-- Right: Coach Team Showcase -->
+        <div class="lg:col-span-7">
+          <div class="grid grid-cols-3 gap-2 lg:gap-3">
+            <div class="relative aspect-[3/4] overflow-hidden">
+              <img src="https://picsum.photos/seed/coach-marcus/500/667.jpg" alt="Coach" class="w-full h-full object-cover img-bw">
+              <div class="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                <div class="text-white font-heading font-semibold text-sm">MARCUS</div>
+                <div class="text-forge-orange text-[9px] uppercase tracking-wider">Strength & Conditioning</div>
+              </div>
+            </div>
+            <div class="relative aspect-[3/4] overflow-hidden mt-8">
+              <img src="https://picsum.photos/seed/coach-elena/500/667.jpg" alt="Coach" class="w-full h-full object-cover img-bw">
+              <div class="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                <div class="text-white font-heading font-semibold text-sm">ELENA</div>
+                <div class="text-forge-orange text-[9px] uppercase tracking-wider">HIIT & Performance</div>
+              </div>
+            </div>
+            <div class="relative aspect-[3/4] overflow-hidden mt-4">
+              <img src="https://picsum.photos/seed/coach-james2/500/667.jpg" alt="Coach" class="w-full h-full object-cover img-bw">
+              <div class="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+                <div class="text-white font-heading font-semibold text-sm">JAMES</div>
+                <div class="text-forge-orange text-[9px] uppercase tracking-wider">Body Recomposition</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-10">
+      <span class="text-forge-muted text-[9px] uppercase tracking-[0.2em]">Scroll</span>
+      <div class="w-[1px] h-8 bg-gradient-to-b from-forge-orange to-transparent"></div>
+    </div>
+  </section>
+
+  <!-- MARQUEE BAR -->
+  <div class="border-y border-forge-border py-3 overflow-hidden bg-forge-dark">
+    <div class="marquee-track whitespace-nowrap">
+      <span class="text-forge-muted text-[11px] uppercase tracking-[0.3em] mx-8">✦ Strength Training</span>
+      <span class="text-forge-orange text-[11px] uppercase tracking-[0.3em] mx-8">✦ Fat Loss</span>
+      <span class="text-forge-muted text-[11px] uppercase tracking-[0.3em] mx-8">✦ Muscle Hypertrophy</span>
+      <span class="text-forge-orange text-[11px] uppercase tracking-[0.3em] mx-8">✦ Athletic Performance</span>
+      <span class="text-forge-muted text-[11px] uppercase tracking-[0.3em] mx-8">✦ Recovery & Mobility</span>
+      <span class="text-forge-orange text-[11px] uppercase tracking-[0.3em] mx-8">✦ Nutrition Coaching</span>
+      <span class="text-forge-muted text-[11px] uppercase tracking-[0.3em] mx-8">✦ Competition Prep</span>
+      <span class="text-forge-orange text-[11px] uppercase tracking-[0.3em] mx-8">✦ Group Classes</span>
+      <span class="text-forge-muted text-[11px] uppercase tracking-[0.3em] mx-8">✦ Strength Training</span>
+      <span class="text-forge-orange text-[11px] uppercase tracking-[0.3em] mx-8">✦ Fat Loss</span>
+      <span class="text-forge-muted text-[11px] uppercase tracking-[0.3em] mx-8">✦ Muscle Hypertrophy</span>
+      <span class="text-forge-orange text-[11px] uppercase tracking-[0.3em] mx-8">✦ Athletic Performance</span>
+      <span class="text-forge-muted text-[11px] uppercase tracking-[0.3em] mx-8">✦ Recovery & Mobility</span>
+      <span class="text-forge-orange text-[11px] uppercase tracking-[0.3em] mx-8">✦ Nutrition Coaching</span>
+      <span class="text-forge-muted text-[11px] uppercase tracking-[0.3em] mx-8">✦ Competition Prep</span>
+      <span class="text-forge-orange text-[11px] uppercase tracking-[0.3em] mx-8">✦ Group Classes</span>
+    </div>
+  </div>
+
+  <!-- CURRICULUM SECTION -->
+  <section id="curriculum" class="py-16 md:py-20 bg-forge-black relative">
+    <div class="max-w-[1400px] mx-auto px-4 md:px-6">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-6 h-[1px] bg-forge-orange"></div>
+            <span class="text-forge-orange text-[10px] font-semibold uppercase tracking-[0.2em]">Our Programs</span>
+          </div>
+          <h2 class="font-heading font-bold text-3xl md:text-4xl lg:text-5xl text-white uppercase tracking-tight">
+            Train With<br>Purpose
+          </h2>
+        </div>
+        <p class="text-forge-muted text-sm max-w-md leading-relaxed">
+          Every program is periodized, progressive, and backed by sports science. No random workouts. No guesswork. Only results.
+        </p>
+      </div>
+
+      <!-- Program Cards -->
+      <div class="grid md:grid-cols-3 gap-4">
+        <!-- Muscle Gain -->
+        <div class="curriculum-card card-hover border border-forge-border p-0 overflow-hidden group">
+          <div class="relative h-56 overflow-hidden">
+            <img src="https://picsum.photos/seed/musclegain99/600/400.jpg" alt="Muscle Gain" class="w-full h-full object-cover img-bw group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute inset-0 bg-gradient-to-t from-forge-gray via-transparent to-transparent"></div>
+            <div class="absolute top-4 left-4 bg-forge-orange text-white text-[9px] font-bold uppercase tracking-wider px-3 py-1">Most Popular</div>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-heading font-bold text-xl text-white uppercase tracking-tight">Muscle Gain</h3>
+              <i data-lucide="dumbbell" class="w-5 h-5 text-forge-orange"></i>
+            </div>
+            <p class="text-forge-muted text-xs leading-relaxed mb-4">Hypertrophy-focused programming with progressive overload. Compound movements, controlled eccentrics, strategic volume.</p>
+            <div class="space-y-2 mb-5">
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Periodized 12-week cycles</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Individual load tracking</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Nutrition macro planning</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Bi-weekly body composition scans</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-forge-border">
+              <div>
+                <span class="text-forge-muted text-[10px] uppercase tracking-wider">Duration</span>
+                <div class="text-white font-heading font-semibold text-sm">12 Weeks</div>
+              </div>
+              <div class="text-right">
+                <span class="text-forge-muted text-[10px] uppercase tracking-wider">Sessions/Week</span>
+                <div class="text-white font-heading font-semibold text-sm">4–5</div>
+              </div>
+              <a href="#trial" class="text-forge-orange text-xs font-semibold uppercase tracking-wider hover:text-forge-orangeLight transition-colors inline-flex items-center gap-1">
+                Enroll <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fat Loss -->
+        <div class="curriculum-card card-hover border border-forge-border p-0 overflow-hidden group">
+          <div class="relative h-56 overflow-hidden">
+            <img src="https://picsum.photos/seed/fatloss44/600/400.jpg" alt="Fat Loss" class="w-full h-full object-cover img-bw group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute inset-0 bg-gradient-to-t from-forge-gray via-transparent to-transparent"></div>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-heading font-bold text-xl text-white uppercase tracking-tight">Fat Loss</h3>
+              <i data-lucide="flame" class="w-5 h-5 text-forge-orange"></i>
+            </div>
+            <p class="text-forge-muted text-xs leading-relaxed mb-4">Metabolically-driven fat loss that preserves lean mass. Combines resistance training, energy system work, and precise nutrition.</p>
+            <div class="space-y-2 mb-5">
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Metabolic rate assessment</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">HIIT + strength hybrid</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Calorie & macro coaching</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Weekly progress check-ins</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-forge-border">
+              <div>
+                <span class="text-forge-muted text-[10px] uppercase tracking-wider">Duration</span>
+                <div class="text-white font-heading font-semibold text-sm">8 Weeks</div>
+              </div>
+              <div class="text-right">
+                <span class="text-forge-muted text-[10px] uppercase tracking-wider">Sessions/Week</span>
+                <div class="text-white font-heading font-semibold text-sm">4–6</div>
+              </div>
+              <a href="#trial" class="text-forge-orange text-xs font-semibold uppercase tracking-wider hover:text-forge-orangeLight transition-colors inline-flex items-center gap-1">
+                Enroll <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fitness -->
+        <div class="curriculum-card card-hover border border-forge-border p-0 overflow-hidden group">
+          <div class="relative h-56 overflow-hidden">
+            <img src="https://picsum.photos/seed/fitness-general/600/400.jpg" alt="Fitness" class="w-full h-full object-cover img-bw group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute inset-0 bg-gradient-to-t from-forge-gray via-transparent to-transparent"></div>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-heading font-bold text-xl text-white uppercase tracking-tight">Performance</h3>
+              <i data-lucide="zap" class="w-5 h-5 text-forge-orange"></i>
+            </div>
+            <p class="text-forge-muted text-xs leading-relaxed mb-4">Athletic performance enhancement for competitive and recreational athletes. Power, speed, agility, and endurance.</p>
+            <div class="space-y-2 mb-5">
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Movement screening & assessment</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Plyometric & power training</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Sport-specific programming</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-1 h-1 bg-forge-orange rounded-full"></div>
+                <span class="text-forge-silver text-xs">Injury prevention protocols</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-forge-border">
+              <div>
+                <span class="text-forge-muted text-[10px] uppercase tracking-wider">Duration</span>
+                <div class="text-white font-heading font-semibold text-sm">Ongoing</div>
+              </div>
+              <div class="text-right">
+                <span class="text-forge-muted text-[10px] uppercase tracking-wider">Sessions/Week</span>
+                <div class="text-white font-heading font-semibold text-sm">3–5</div>
+              </div>
+              <a href="#trial" class="text-forge-orange text-xs font-semibold uppercase tracking-wider hover:text-forge-orangeLight transition-colors inline-flex items-center gap-1">
+                Enroll <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Info Bar -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
+        <div class="bg-forge-gray border border-forge-border p-4 flex items-center gap-3">
+          <i data-lucide="heart-pulse" class="w-5 h-5 text-forge-orange flex-shrink-0"></i>
+          <div>
+            <div class="text-white text-xs font-semibold">InBody Scans</div>
+            <div class="text-forge-muted text-[10px]">Every 2 weeks</div>
+          </div>
+        </div>
+        <div class="bg-forge-gray border border-forge-border p-4 flex items-center gap-3">
+          <i data-lucide="utensils" class="w-5 h-5 text-forge-orange flex-shrink-0"></i>
+          <div>
+            <div class="text-white text-xs font-semibold">Nutrition Plans</div>
+            <div class="text-forge-muted text-[10px]">Included in all programs</div>
+          </div>
+        </div>
+        <div class="bg-forge-gray border border-forge-border p-4 flex items-center gap-3">
+          <i data-lucide="users" class="w-5 h-5 text-forge-orange flex-shrink-0"></i>
+          <div>
+            <div class="text-white text-xs font-semibold">Small Groups</div>
+            <div class="text-forge-muted text-[10px]">Max 8 per session</div>
+          </div>
+        </div>
+        <div class="bg-forge-gray border border-forge-border p-4 flex items-center gap-3">
+          <i data-lucide="smartphone" class="w-5 h-5 text-forge-orange flex-shrink-0"></i>
+          <div>
+            <div class="text-white text-xs font-semibold">App Tracking</div>
+            <div class="text-forge-muted text-[10px]">Real-time progress</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COACH PROFILES -->
+  <section id="coaches" class="py-16 md:py-20 bg-forge-dark relative">
+    <div class="max-w-[1400px] mx-auto px-4 md:px-6">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-6 h-[1px] bg-forge-orange"></div>
+            <span class="text-forge-orange text-[10px] font-semibold uppercase tracking-[0.2em]">The Team</span>
+          </div>
+          <h2 class="font-heading font-bold text-3xl md:text-4xl lg:text-5xl text-white uppercase tracking-tight">
+            Your Coaches<br>Are Weapons
+          </h2>
+        </div>
+        <p class="text-forge-muted text-sm max-w-md leading-relaxed">
+          Every coach holds nationally recognized certifications and a minimum of 5 years of coaching experience. No amateurs. No egos — just expertise.
+        </p>
+      </div>
+
+      <!-- Coach Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Coach 1 -->
+        <div class="group card-hover border border-forge-border overflow-hidden bg-forge-gray">
+          <div class="relative coach-img-wrapper aspect-[3/4] overflow-hidden">
+            <img src="https://picsum.photos/seed/trainer-alex/500/667.jpg" alt="Coach Marcus" class="w-full h-full object-cover img-bw group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
+              <h3 class="font-heading font-bold text-lg text-white uppercase">Marcus Chen</h3>
+              <div class="text-forge-orange text-[10px] uppercase tracking-wider font-semibold">Head Coach — S&C</div>
+            </div>
+          </div>
+          <div class="p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="award" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">NSCA-CSCS, FMS Level 2</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="trophy" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">12 yrs coaching, former D1 athlete</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="target" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">Specialty: Powerlifting & Hypertrophy</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coach 2 -->
+        <div class="group card-hover border border-forge-border overflow-hidden bg-forge-gray">
+          <div class="relative coach-img-wrapper aspect-[3/4] overflow-hidden">
+            <img src="https://picsum.photos/seed/trainer-sara/500/667.jpg" alt="Coach Elena" class="w-full h-full object-cover img-bw group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
+              <h3 class="font-heading font-bold text-lg text-white uppercase">Elena Voss</h3>
+              <div class="text-forge-orange text-[10px] uppercase tracking-wider font-semibold">Senior Coach — HIIT</div>
+            </div>
+          </div>
+          <div class="p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="award" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">NASM-CPT, ACE Group Fitness</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="trophy" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">9 yrs coaching, NPC Bikini competitor</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="target" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">Specialty: Body Recomp & Conditioning</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coach 3 -->
+        <div class="group card-hover border border-forge-border overflow-hidden bg-forge-gray">
+          <div class="relative coach-img-wrapper aspect-[3/4] overflow-hidden">
+            <img src="https://picsum.photos/seed/trainer-dwayne/500/667.jpg" alt="Coach James" class="w-full h-full object-cover img-bw group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
+              <h3 class="font-heading font-bold text-lg text-white uppercase">James Okafor</h3>
+              <div class="text-forge-orange text-[10px] uppercase tracking-wider font-semibold">Coach — Nutrition & Fat Loss</div>
+            </div>
+          </div>
+          <div class="p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="award" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">Precision Nutrition L2, ACSM</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="trophy" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">7 yrs coaching, 500+ transformations</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="target" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">Specialty: Sustainable Fat Loss</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coach 4 -->
+        <div class="group card-hover border border-forge-border overflow-hidden bg-forge-gray">
+          <div class="relative coach-img-wrapper aspect-[3/4] overflow-hidden">
+            <img src="https://picsum.photos/seed/trainer-nina/500/667.jpg" alt="Coach Yuki" class="w-full h-full object-cover img-bw group-hover:scale-105 transition-transform duration-700">
+            <div class="absolute bottom-0 left-0 right-0 p-4 z-10">
+              <h3 class="font-heading font-bold text-lg text-white uppercase">Yuki Tanaka</h3>
+              <div class="text-forge-orange text-[10px] uppercase tracking-wider font-semibold">Coach — Athletic Performance</div>
+            </div>
+          </div>
+          <div class="p-4 space-y-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="award" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">CSCS, FRC Mobility Specialist</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="trophy" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">8 yrs coaching, Olympic lifting background</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="target" class="w-3 h-3 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-silver text-[11px]">Specialty: Speed, Power & Mobility</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBER STORIES -->
+  <section id="stories" class="py-16 md:py-20 bg-forge-black relative">
+    <div class="max-w-[1400px] mx-auto px-4 md:px-6">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-6 h-[1px] bg-forge-orange"></div>
+            <span class="text-forge-orange text-[10px] font-semibold uppercase tracking-[0.2em]">Transformations</span>
+          </div>
+          <h2 class="font-heading font-bold text-3xl md:text-4xl lg:text-5xl text-white uppercase tracking-tight">
+            Real People.<br>Real Results.
+          </h2>
+        </div>
+        <p class="text-forge-muted text-sm max-w-md leading-relaxed">
+          No photoshopped transformations. These are real members who committed to the process and got what they came for.
+        </p>
+      </div>
+
+      <!-- Stories Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Story 1 -->
+        <div class="card-hover border border-forge-border bg-forge-gray overflow-hidden">
+          <div class="grid grid-cols-2 gap-[1px]">
+            <div class="aspect-square overflow-hidden">
+              <img src="https://picsum.photos/seed/before-david/400/400.jpg" alt="Before" class="w-full h-full object-cover img-bw">
+              <div class="absolute top-2 left-2 bg-forge-black/80 text-forge-muted text-[9px] uppercase tracking-wider px-2 py-0.5">Before</div>
+            </div>
+            <div class="aspect-square overflow-hidden relative">
+              <img src="https://picsum.photos/seed/after-david/400/400.jpg" alt="After" class="w-full h-full object-cover img-bw">
+              <div class="absolute top-2 left-2 bg-forge-orange/90 text-white text-[9px] uppercase tracking-wider px-2 py-0.5 font-semibold">After</div>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-heading font-semibold text-base text-white uppercase">David Park</h3>
+              <span class="text-forge-orange text-[10px] font-bold">-32 lbs</span>
+            </div>
+            <p class="text-forge-muted text-xs leading-relaxed mb-3">"I tried every gym and every program. FORGE was the first place that actually had a system. 16 weeks, 32 pounds down. I'm not going back."</p>
+            <div class="flex items-center gap-4 pt-3 border-t border-forge-border">
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Program</span>
+                <div class="text-forge-silver text-[11px] font-medium">Fat Loss</div>
+              </div>
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Duration</span>
+                <div class="text-forge-silver text-[11px] font-medium">16 Weeks</div>
+              </div>
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Coach</span>
+                <div class="text-forge-silver text-[11px] font-medium">James</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story 2 -->
+        <div class="card-hover border border-forge-border bg-forge-gray overflow-hidden">
+          <div class="grid grid-cols-2 gap-[1px]">
+            <div class="aspect-square overflow-hidden relative">
+              <img src="https://picsum.photos/seed/before-sarah/400/400.jpg" alt="Before" class="w-full h-full object-cover img-bw">
+              <div class="absolute top-2 left-2 bg-forge-black/80 text-forge-muted text-[9px] uppercase tracking-wider px-2 py-0.5">Before</div>
+            </div>
+            <div class="aspect-square overflow-hidden relative">
+              <img src="https://picsum.photos/seed/after-sarah/400/400.jpg" alt="After" class="w-full h-full object-cover img-bw">
+              <div class="absolute top-2 left-2 bg-forge-orange/90 text-white text-[9px] uppercase tracking-wider px-2 py-0.5 font-semibold">After</div>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-heading font-semibold text-base text-white uppercase">Sarah Mitchell</h3>
+              <span class="text-forge-orange text-[10px] font-bold">+14 lbs muscle</span>
+            </div>
+            <p class="text-forge-muted text-xs leading-relaxed mb-3">"As a woman, I was scared of getting 'bulky.' Elena educated me, pushed me, and helped me build a physique I never thought possible. I've never felt stronger."</p>
+            <div class="flex items-center gap-4 pt-3 border-t border-forge-border">
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Program</span>
+                <div class="text-forge-silver text-[11px] font-medium">Muscle Gain</div>
+              </div>
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Duration</span>
+                <div class="text-forge-silver text-[11px] font-medium">24 Weeks</div>
+              </div>
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Coach</span>
+                <div class="text-forge-silver text-[11px] font-medium">Elena</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Story 3 -->
+        <div class="card-hover border border-forge-border bg-forge-gray overflow-hidden md:col-span-2 lg:col-span-1">
+          <div class="grid grid-cols-2 gap-[1px]">
+            <div class="aspect-square overflow-hidden relative">
+              <img src="https://picsum.photos/seed/before-mike2/400/400.jpg" alt="Before" class="w-full h-full object-cover img-bw">
+              <div class="absolute top-2 left-2 bg-forge-black/80 text-forge-muted text-[9px] uppercase tracking-wider px-2 py-0.5">Before</div>
+            </div>
+            <div class="aspect-square overflow-hidden relative">
+              <img src="https://picsum.photos/seed/after-mike2/400/400.jpg" alt="After" class="w-full h-full object-cover img-bw">
+              <div class="absolute top-2 left-2 bg-forge-orange/90 text-white text-[9px] uppercase tracking-wider px-2 py-0.5 font-semibold">After</div>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-heading font-semibold text-base text-white uppercase">Mike Rodriguez</h3>
+              <span class="text-forge-orange text-[10px] font-bold">Total Recomp</span>
+            </div>
+            <p class="text-forge-muted text-xs leading-relaxed mb-3">"I came in skinny-fat, left athletic. Marcus programmed every phase. The community kept me accountable when motivation faded. This place changes people."</p>
+            <div class="flex items-center gap-4 pt-3 border-t border-forge-border">
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Program</span>
+                <div class="text-forge-silver text-[11px] font-medium">Performance</div>
+              </div>
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Duration</span>
+                <div class="text-forge-silver text-[11px] font-medium">36 Weeks</div>
+              </div>
+              <div>
+                <span class="text-forge-muted text-[9px] uppercase tracking-wider">Coach</span>
+                <div class="text-forge-silver text-[11px] font-medium">Marcus</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY / PHILOSOPHY BAND -->
+  <section class="relative py-16 md:py-20 overflow-hidden">
+    <div class="absolute inset-0">
+      <img src="https://picsum.photos/seed/community-gym-dark/1920/600.jpg" alt="Community" class="w-full h-full object-cover" style="filter: grayscale(100%) contrast(1.2) brightness(0.25);">
+    </div>
+    <div class="relative z-10 max-w-[1400px] mx-auto px-4 md:px-6">
+      <div class="max-w-3xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 bg-forge-orange/10 border border-forge-orange/30 px-4 py-1.5 mb-6">
+          <i data-lucide="shield" class="w-4 h-4 text-forge-orange"></i>
+          <span class="text-forge-orange text-[10px] font-semibold uppercase tracking-[0.15em]">Our Covenant</span>
+        </div>
+        <h2 class="font-heading font-bold text-3xl md:text-4xl lg:text-5xl text-white uppercase tracking-tight leading-[1]">
+          You Don't Join a Gym.<br>You Join a <span class="text-gradient">Brotherhood.</span>
+        </h2>
+        <p class="text-forge-muted text-sm leading-relaxed mt-6 max-w-xl mx-auto">
+          Every member who walks through our doors earns their place. We show up early. We don't quit sets. We don't judge — we compete. When one rises, we all rise. This isn't a membership. It's a commitment.
+        </p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+          <div class="text-center">
+            <div class="font-heading font-bold text-3xl text-white">4:30AM</div>
+            <div class="text-forge-muted text-[10px] uppercase tracking-wider mt-1">First Class</div>
+          </div>
+          <div class="text-center">
+            <div class="font-heading font-bold text-3xl text-white">365</div>
+            <div class="text-forge-muted text-[10px] uppercase tracking-wider mt-1">Days Open</div>
+          </div>
+          <div class="text-center">
+            <div class="font-heading font-bold text-3xl text-white">0</div>
+            <div class="text-forge-muted text-[10px] uppercase tracking-wider mt-1">Excuses Tolerated</div>
+          </div>
+          <div class="text-center">
+            <div class="font-heading font-bold text-3xl text-white">∞</div>
+            <div class="text-forge-muted text-[10px] uppercase tracking-wider mt-1">Potential Unlocked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK A TRIAL CLASS -->
+  <section id="trial" class="py-16 md:py-20 bg-forge-dark relative">
+    <div class="max-w-[1400px] mx-auto px-4 md:px-6">
+      <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+        <!-- Left: Image -->
+        <div class="relative">
+          <div class="relative aspect-[4/3] overflow-hidden">
+            <img src="https://picsum.photos/seed/trial-session-hard/800/600.jpg" alt="Trial Session" class="w-full h-full object-cover img-bw">
+            <div class="absolute inset-0 bg-gradient-to-r from-forge-dark via-transparent to-transparent lg:block hidden"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-forge-dark via-transparent to-transparent lg:hidden"></div>
+          </div>
+          <!-- Floating Badge -->
+          <div class="absolute bottom-6 left-6 bg-forge-black/90 border border-forge-orange/40 px-5 py-3 orange-glow-sm">
+            <div class="text-forge-orange text-[10px] font-bold uppercase tracking-wider">Limited Availability</div>
+            <div class="text-white font-heading font-semibold text-lg">Only 12 Spots / Month</div>
+          </div>
+        </div>
+
+        <!-- Right: Form -->
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-6 h-[1px] bg-forge-orange"></div>
+            <span class="text-forge-orange text-[10px] font-semibold uppercase tracking-[0.2em]">Free Trial</span>
+          </div>
+          <h2 class="font-heading font-bold text-3xl md:text-4xl lg:text-5xl text-white uppercase tracking-tight leading-[0.95]">
+            Your First Class<br>Is <span class="text-gradient">On Us.</span>
+          </h2>
+          <p class="text-forge-muted text-sm leading-relaxed mt-4 mb-8">
+            One complimentary session to experience the FORGE difference. No contracts. No pressure. Just show up and see what you're capable of.
+          </p>
+
+          <form id="trialForm" class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-forge-muted text-[10px] uppercase tracking-wider block mb-1.5">First Name *</label>
+                <input type="text" required class="w-full bg-forge-gray border border-forge-border text-white text-sm px-4 py-3 focus:outline-none focus:border-forge-orange transition-colors placeholder:text-forge-mid" placeholder="John">
+              </div>
+              <div>
+                <label class="text-forge-muted text-[10px] uppercase tracking-wider block mb-1.5">Last Name *</label>
+                <input type="text" required class="w-full bg-forge-gray border border-forge-border text-white text-sm px-4 py-3 focus:outline-none focus:border-forge-orange transition-colors placeholder:text-forge-mid" placeholder="Doe">
+              </div>
+            </div>
+            <div>
+              <label class="text-forge-muted text-[10px] uppercase tracking-wider block mb-1.5">Email *</label>
+              <input type="email" required class="w-full bg-forge-gray border border-forge-border text-white text-sm px-4 py-3 focus:outline-none focus:border-forge-orange transition-colors placeholder:text-forge-mid" placeholder="john@example.com">
+            </div>
+            <div>
+              <label class="text-forge-muted text-[10px] uppercase tracking-wider block mb-1.5">Phone *</label>
+              <input type="tel" required class="w-full bg-forge-gray border border-forge-border text-white text-sm px-4 py-3 focus:outline-none focus:border-forge-orange transition-colors placeholder:text-forge-mid" placeholder="+1 (555) 000-0000">
+            </div>
+            <div>
+              <label class="text-forge-muted text-[10px] uppercase tracking-wider block mb-1.5">Your Goal *</label>
+              <select required class="w-full bg-forge-gray border border-forge-border text-white text-sm px-4 py-3 focus:outline-none focus:border-forge-orange transition-colors appearance-none cursor-pointer">
+                <option value="" class="text-forge-mid">Select your primary goal</option>
+                <option value="muscle">Build Muscle</option>
+                <option value="fat">Lose Fat</option>
+                <option value="performance">Athletic Performance</option>
+                <option value="recomp">Body Recomposition</option>
+                <option value="general">General Fitness</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-forge-muted text-[10px] uppercase tracking-wider block mb-1.5">Training Experience</label>
+              <div class="grid grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="experience" value="beginner" class="hidden peer">
+                  <div class="peer-checked:border-forge-orange peer-checked:bg-forge-orange/10 border border-forge-border text-forge-muted peer-checked:text-forge-orange text-xs text-center py-2.5 transition-all hover:border-forge-silver">Beginner</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="experience" value="intermediate" class="hidden peer" checked>
+                  <div class="peer-checked:border-forge-orange peer-checked:bg-forge-orange/10 border border-forge-border text-forge-muted peer-checked:text-forge-orange text-xs text-center py-2.5 transition-all hover:border-forge-silver">Intermediate</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="experience" value="advanced" class="hidden peer">
+                  <div class="peer-checked:border-forge-orange peer-checked:bg-forge-orange/10 border border-forge-border text-forge-muted peer-checked:text-forge-orange text-xs text-center py-2.5 transition-all hover:border-forge-silver">Advanced</div>
+                </label>
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-forge-orange hover:bg-forge-orangeLight text-white font-heading font-bold text-sm uppercase tracking-wider py-4 orange-glow pulse-cta transition-all duration-200 flex items-center justify-center gap-2 mt-2">
+              <i data-lucide="flame" class="w-4 h-4"></i>
+              Book My Free Trial
+            </button>
+            <p class="text-forge-muted text-[10px] text-center mt-2">No credit card required. We'll confirm your slot via email within 2 hours.</p>
+          </form>
+
+          <!-- Success Message (hidden by default) -->
+          <div id="formSuccess" class="hidden text-center py-12">
+            <div class="w-16 h-16 bg-forge-orange/10 border border-forge-orange/30 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="check" class="w-8 h-8 text-forge-orange"></i>
+            </div>
+            <h3 class="font-heading font-bold text-2xl text-white uppercase">You're In.</h3>
+            <p class="text-forge-muted text-sm mt-2">Check your email for confirmation and prep instructions. Show up ready.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-forge-black border-t border-forge-border py-12">
+    <div class="max-w-[1400px] mx-auto px-4 md:px-6">
+      <div class="grid md:grid-cols-4 gap-8 mb-10">
+        <!-- Brand -->
+        <div class="md:col-span-1">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 bg-forge-orange flex items-center justify-center">
+              <span class="font-heading font-bold text-white text-sm">F</span>
+            </div>
+            <span class="font-heading font-bold text-white text-xl tracking-wider">FORGE</span>
+          </div>
+          <p class="text-forge-muted text-xs leading-relaxed">Elite fitness studio. No shortcuts. No compromises. Forged by discipline.</p>
+          <div class="flex items-center gap-3 mt-4">
+            <a href="#" class="w-8 h-8 border border-forge-border flex items-center justify-center text-forge-muted hover:text-forge-orange hover:border-forge-orange transition-all">
+              <i data-lucide="instagram" class="w-4 h-4"></i>
+            </a>
+            <a href="#" class="w-8 h-8 border border-forge-border flex items-center justify-center text-forge-muted hover:text-forge-orange hover:border-forge-orange transition-all">
+              <i data-lucide="youtube" class="w-4 h-4"></i>
+            </a>
+            <a href="#" class="w-8 h-8 border border-forge-border flex items-center justify-center text-forge-muted hover:text-forge-orange hover:border-forge-orange transition-all">
+              <i data-lucide="twitter" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+        <!-- Programs -->
+        <div>
+          <h4 class="text-white font-heading font-semibold text-sm uppercase tracking-wider mb-4">Programs</h4>
+          <div class="space-y-2">
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Muscle Gain</a>
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Fat Loss</a>
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Athletic Performance</a>
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Body Recomposition</a>
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Competition Prep</a>
+          </div>
+        </div>
+        <!-- Company -->
+        <div>
+          <h4 class="text-white font-heading font-semibold text-sm uppercase tracking-wider mb-4">Company</h4>
+          <div class="space-y-2">
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">About FORGE</a>
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Our Coaches</a>
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Careers</a>
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Press</a>
+            <a href="#" class="block text-forge-muted text-xs hover:text-forge-orange transition-colors">Contact</a>
+          </div>
+        </div>
+        <!-- Location -->
+        <div>
+          <h4 class="text-white font-heading font-semibold text-sm uppercase tracking-wider mb-4">Location</h4>
+          <div class="space-y-3">
+            <div class="flex items-start gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-forge-orange flex-shrink-0 mt-0.5"></i>
+              <span class="text-forge-muted text-xs">742 Iron Street, Basement Level<br>Brooklyn, NY 11201</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-muted text-xs">Open 24/7 — Staffed 5AM–10PM</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="phone" class="w-4 h-4 text-forge-orange flex-shrink-0"></i>
+              <span class="text-forge-muted text-xs">(718) 555-FORGE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-forge-border pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-forge-muted text-[10px] uppercase tracking-wider">© 2025 FORGE Fitness Studio. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" class="text-forge-muted text-[10px] uppercase tracking-wider hover:text-forge-orange transition-colors">Privacy</a>
+          <a href="#" class="text-forge-muted text-[10px] uppercase tracking-wider hover:text-forge-orange transition-colors">Terms</a>
+          <a href="#" class="text-forge-muted text-[10px] uppercase tracking-wider hover:text-forge-orange transition-colors">Waiver</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BACK TO TOP -->
+  <button id="backToTop" class="fixed bottom-6 right-6 z-50 w-10 h-10 bg-forge-orange text-white flex items-center justify-center orange-glow-sm transition-all duration-300 opacity-0 translate-y-4 pointer-events-none" aria-label="Back to top">
+    <i data-lucide="chevron-up" class="w-5 h-5"></i>
+  </button>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Mobile Menu
+    const menuBtn = document.getElementById('menuBtn');
+    const closeMenu = document.getElementById('closeMenu');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    menuBtn.addEventListener('click', () => mobileMenu.classList.add('open'));
+    closeMenu.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    mobileLinks.forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    });
+
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.pageYOffset;
+      if (currentScroll > 100) {
+        navbar.style.borderBottom = '1px solid #333';
+      } else {
+        navbar.style.borderBottom = 'none';
+      }
+      lastScroll = currentScroll;
+    });
+
+    // Back to Top
+    const backToTop = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.pageYOffset > 600) {
+        backToTop.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+        backToTop.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+      } else {
+        backToTop.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        backToTop.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+      }
+    });
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Trial Form Submission
+    const trialForm = document.getElementById('trialForm');
+    const formSuccess = document.getElementById('formSuccess');
+
+    trialForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      trialForm.classList.add('hidden');
+      formSuccess.classList.remove('hidden');
+      // Re-init icons for the success message
+      lucide.createIcons();
+    });
+
+    // Smooth reveal on scroll (lightweight, no library)
+    const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -40px 0px' };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('section > div > .grid, section > div > .max-w-3xl').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>`  

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Eagleon AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08080a;--sidebar:#0f0f12;--panel:#131317;--el:#1a1a20;--el2:#22222a;
+  --tx:#e8e8e5;--tx2:rgba(232,232,229,.55);--tx3:rgba(232,232,229,.28);
+  --gold:#c9a84c;--gold-lt:#f0c878;--gold-dk:#a07830;
+  --ga10:rgba(201,168,76,.10);--ga18:rgba(201,168,76,.18);--ga30:rgba(201,168,76,.30);
+  --red:#ef4444;--green:#22c55e;--blue:#3b82f6;
+  --border:rgba(255,255,255,.06);
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* SIDEBAR */
+.sidebar{width:240px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:22px 20px 18px;border-bottom:1px solid var(--border);text-decoration:none}
+.sb-logo-icon{width:32px;height:32px}
+.sb-logo-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--gold-lt)}
+.sb-badge{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);background:var(--ga10);border:1px solid var(--ga18);padding:2px 8px;border-radius:20px;margin-left:auto}
+.sb-section{padding:20px 12px 8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--tx3)}
+.sb-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--tx2);text-decoration:none;font-size:13.5px;font-weight:500;transition:all .15s;cursor:pointer}
+.sb-link:hover{background:var(--el);color:var(--tx)}
+.sb-link.active{background:var(--ga10);color:var(--gold-lt);border:1px solid var(--ga18)}
+.sb-link svg{width:16px;height:16px;flex-shrink:0}
+.sb-bottom{margin-top:auto;padding:16px 12px;border-top:1px solid var(--border)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px;background:var(--el);border-radius:10px}
+.sb-avatar{width:32px;height:32px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#08080a;flex-shrink:0}
+.sb-name{font-size:13px;font-weight:600;color:var(--tx)}
+.sb-role{font-size:11px;color:var(--gold);letter-spacing:.5px}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--border);background:var(--sidebar);position:sticky;top:0;z-index:10}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--tx)}
+.topbar-actions{display:flex;gap:10px}
+.btn{padding:8px 18px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;border:none}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-dk));color:#08080a}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,.3)}
+.btn-ghost{background:var(--el);color:var(--tx2);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--tx);border-color:var(--ga18)}
+.btn-red{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn-red:hover{background:rgba(239,68,68,.2)}
+.content{padding:28px;flex:1}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;transition:border-color .2s}
+.stat-card:hover{border-color:var(--ga18)}
+.stat-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3);margin-bottom:10px}
+.stat-value{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:var(--tx);line-height:1}
+.stat-sub{font-size:12px;color:var(--tx3);margin-top:6px}
+.stat-card.gold .stat-value{color:var(--gold-lt)}
+.stat-card.green .stat-value{color:var(--green)}
+
+/* TABLE */
+.table-wrap{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.table-title{font-size:15px;font-weight:600;color:var(--tx)}
+.search-input{background:var(--el);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--tx);font-family:'Outfit',sans-serif;font-size:13px;outline:none;width:220px;transition:border-color .2s}
+.search-input:focus{border-color:var(--ga30)}
+.search-input::placeholder{color:var(--tx3)}
+table{width:100%;border-collapse:collapse}
+th{padding:11px 22px;text-align:left;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3);border-bottom:1px solid var(--border);font-weight:500}
+td{padding:13px 22px;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.03)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+.badge{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.3px}
+.badge-free{background:rgba(255,255,255,.06);color:var(--tx2)}
+.badge-pro{background:var(--ga10);color:var(--gold);border:1px solid var(--ga18)}
+.badge-admin{background:rgba(59,130,246,.1);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.badge-user{background:rgba(255,255,255,.05);color:var(--tx2)}
+.actions{display:flex;gap:6px}
+.action-btn{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all .15s;font-family:'Outfit',sans-serif}
+.action-btn.pro{background:var(--ga10);color:var(--gold);border-color:var(--ga18)}
+.action-btn.pro:hover{background:var(--ga18)}
+.action-btn.free{background:rgba(255,255,255,.05);color:var(--tx2);border-color:var(--border)}
+.action-btn.free:hover{color:var(--tx)}
+.action-btn.del{background:rgba(239,68,68,.08);color:var(--red);border-color:rgba(239,68,68,.15)}
+.action-btn.del:hover{background:rgba(239,68,68,.15)}
+.action-btn.admin{background:rgba(59,130,246,.08);color:var(--blue);border-color:rgba(59,130,246,.15)}
+.action-btn.admin:hover{background:rgba(59,130,246,.15)}
+.empty{text-align:center;padding:48px;color:var(--tx3);font-size:14px}
+.loading{text-align:center;padding:48px;color:var(--tx3)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;background:var(--el2);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--tx);z-index:999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-color:rgba(34,197,94,.3);color:var(--green)}
+.toast.error{border-color:rgba(239,68,68,.3);color:var(--red)}
+
+/* Section toggle */
+.section{display:none}
+.section.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <a href="/" class="sb-logo">
+    <svg class="sb-logo-icon" viewBox="0 0 80 80" fill="none">
+      <defs><linearGradient id="lg" x1="10" y1="0" x2="70" y2="80" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#f0c878"/><stop offset="60%" stop-color="#c9a84c"/><stop offset="100%" stop-color="#8a6820"/>
+      </linearGradient></defs>
+      <path d="M40 12C34 12 22 16 10 26L18 28C14 32 10 38 8 44L20 40C18 48 20 56 24 62L30 54C32 60 36 66 40 70C44 66 48 60 50 54L56 62C60 56 62 48 60 40L72 44C70 38 66 32 62 28L70 26C58 16 46 12 40 12Z" fill="url(#lg)" opacity=".95"/>
+    </svg>
+    <span class="sb-logo-name">Eagleon</span>
+    <span class="sb-badge">Admin</span>
+  </a>
+
+  <div class="sb-section">Navigation</div>
+  <a class="sb-link active" onclick="showSection('dashboard')" id="nav-dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </a>
+  <a class="sb-link" onclick="showSection('users')" id="nav-users">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    Users
+  </a>
+  <a class="sb-link" href="/" target="_blank">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Open Platform
+  </a>
+
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar" id="adminAvatar">A</div>
+      <div>
+        <div class="sb-name" id="adminName">Admin</div>
+        <div class="sb-role">Administrator</div>
+      </div>
+    </div>
+    <a href="/logout" class="sb-link" style="margin-top:8px;color:var(--red)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="loadData()">↻ Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD SECTION -->
+    <div class="section active" id="section-dashboard">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-label">Loading...</div><div class="stat-value">—</div></div>
+      </div>
+    </div>
+
+    <!-- USERS SECTION -->
+    <div class="section" id="section-users">
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">All Users</div>
+          <input class="search-input" type="text" placeholder="Search users..." id="userSearch" oninput="filterUsers()">
+        </div>
+        <div id="usersTableWrap"><div class="loading">Loading users...</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allUsers = [];
+
+// Load admin info
+fetch('/api/me').then(r=>r.json()).then(u=>{
+  document.getElementById('adminName').textContent = u.full_name || u.username;
+  document.getElementById('adminAvatar').textContent = (u.full_name||u.username||'A')[0].toUpperCase();
+});
+
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  document.getElementById('nav-'+name)?.classList.add('active');
+  document.getElementById('pageTitle').textContent = name.charAt(0).toUpperCase()+name.slice(1);
+  if(name==='users') loadUsers();
+}
+
+function loadData() {
+  loadStats();
+  const active = document.querySelector('.section.active');
+  if(active?.id === 'section-users') loadUsers();
+}
+
+function loadStats() {
+  fetch('/api/admin/stats').then(r=>r.json()).then(s=>{
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-card gold">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value">${s.total_users}</div>
+        <div class="stat-sub">Registered accounts</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">New Today</div>
+        <div class="stat-value">${s.new_today}</div>
+        <div class="stat-sub">Signed up today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pro Users</div>
+        <div class="stat-value">${s.pro_users}</div>
+        <div class="stat-sub">Paid plan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Conversations</div>
+        <div class="stat-value">${s.total_sessions}</div>
+        <div class="stat-sub">Total sessions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Messages</div>
+        <div class="stat-value">${s.total_messages}</div>
+        <div class="stat-sub">Total exchanged</div>
+      </div>
+    `;
+  }).catch(()=>showToast('Failed to load stats','error'));
+}
+
+function loadUsers() {
+  document.getElementById('usersTableWrap').innerHTML = '<div class="loading">Loading users...</div>';
+  fetch('/api/admin/users').then(r=>r.json()).then(users=>{
+    allUsers = users;
+    renderUsers(users);
+  }).catch(()=>showToast('Failed to load users','error'));
+}
+
+function renderUsers(users) {
+  if(!users.length){
+    document.getElementById('usersTableWrap').innerHTML = '<div class="empty">No users found</div>';
+    return;
+  }
+  const rows = users.map(u=>`
+    <tr>
+      <td>
+        <div style="font-weight:600;color:var(--tx)">${u.first_name} ${u.last_name}</div>
+        <div style="font-size:12px;color:var(--tx3)">@${u.username}</div>
+      </td>
+      <td style="color:var(--tx2)">${u.email}</td>
+      <td><span class="badge badge-${u.plan}">${u.plan}</span></td>
+      <td><span class="badge badge-${u.role}">${u.role}</span></td>
+      <td style="color:var(--tx3);font-size:12px">${u.created_at?.slice(0,10)||'—'}</td>
+      <td>
+        <div class="actions">
+          ${u.plan==='free'
+            ? `<button class="action-btn pro" onclick="setPlan('${u.id}','pro')">→ Pro</button>`
+            : `<button class="action-btn free" onclick="setPlan('${u.id}','free')">→ Free</button>`}
+          ${u.role!=='admin'
+            ? `<button class="action-btn admin" onclick="setRole('${u.id}','admin')">→ Admin</button>`
+            : `<button class="action-btn free" onclick="setRole('${u.id}','user')">→ User</button>`}
+          <button class="action-btn del" onclick="delUser('${u.id}','${u.username}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+  document.getElementById('usersTableWrap').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>User</th><th>Email</th><th>Plan</th><th>Role</th><th>Joined</th><th>Actions</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function filterUsers() {
+  const q = document.getElementById('userSearch').value.toLowerCase();
+  renderUsers(allUsers.filter(u=>
+    u.username.toLowerCase().includes(q) ||
+    u.email.toLowerCase().includes(q) ||
+    (u.first_name+' '+u.last_name).toLowerCase().includes(q)
+  ));
+}
+
+function setPlan(uid, plan) {
+  fetch(`/api/admin/users/${uid}/plan`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({plan})
+  }).then(()=>{showToast(`Plan updated to ${plan}`,'success'); loadUsers();});
+}
+
+function setRole(uid, role) {
+  fetch(`/api/admin/users/${uid}/role`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({role})
+  }).then(()=>{showToast(`Role updated to ${role}`,'success'); loadUsers();});
+}
+
+function delUser(uid, uname) {
+  if(!confirm(`Delete user @${uname}? This cannot be undone.`)) return;
+  fetch(`/api/admin/users/${uid}`, {method:'DELETE'})
+    .then(()=>{showToast('User deleted','success'); loadUsers(); loadStats();});
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  setTimeout(()=>t.className='toast', 3000);
+}
+
+// Init
+loadStats();
+</script>
+</body>
+</html>

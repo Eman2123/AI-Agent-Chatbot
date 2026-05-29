@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — Eagleon AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:#08080a;color:#ededea;min-height:100vh;display:flex;-webkit-font-smoothing:antialiased}
+:root{--gold:#c9a84c;--gold-lt:#e8c96a;--gold-dk:#a07830;--ga10:rgba(201,168,76,.10);--ga18:rgba(201,168,76,.18);--ga30:rgba(201,168,76,.30)}
+
+/* RIGHT — signup form (now on left side) */
+.right{width:500px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:48px 56px;background:rgba(255,255,255,.01);border-right:1px solid rgba(255,255,255,.04);overflow-y:auto}
+
+.form-wrap{width:100%}
+.logo-row{display:flex;align-items:center;gap:11px;text-decoration:none;margin-bottom:40px}
+.logo-icon{width:34px;height:34px;filter:drop-shadow(0 2px 8px rgba(201,168,76,.4))}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--gold-lt);letter-spacing:.5px}
+
+.form-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;color:#fff;margin-bottom:6px;letter-spacing:-.5px}
+.form-sub{font-size:14px;color:rgba(255,255,255,.3);font-weight:300;margin-bottom:32px}
+
+.flash{padding:12px 16px;border-radius:9px;font-size:13px;margin-bottom:20px;display:flex;align-items:center;gap:9px}
+.flash.error{background:rgba(192,80,80,.1);border:1px solid rgba(192,80,80,.25);color:#f87171}
+.flash.success{background:var(--ga10);border:1px solid var(--ga18);color:var(--gold-lt)}
+
+.name-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:16px}
+.field-lbl{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.28);display:block;margin-bottom:7px;font-weight:500}
+.field-input{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 15px;color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;transition:all .2s}
+.field-input:focus{border-color:var(--ga30);background:rgba(201,168,76,.03);box-shadow:0 0 0 3px rgba(201,168,76,.06)}
+.field-input::placeholder{color:rgba(255,255,255,.18)}
+.field-input.err{border-color:rgba(192,80,80,.4)}
+.field-hint{font-size:11px;color:rgba(255,255,255,.2);margin-top:5px}
+
+/* Password strength */
+.strength-bar{display:flex;gap:4px;margin-top:8px}
+.strength-seg{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.08);transition:.3s}
+.strength-seg.weak{background:#c05050}
+.strength-seg.medium{background:var(--gold)}
+.strength-seg.strong{background:#4ade80}
+.strength-lbl{font-size:11px;color:rgba(255,255,255,.25);margin-top:5px}
+
+.terms-row{display:flex;align-items:flex-start;gap:10px;margin:18px 0}
+.terms-row input{accent-color:var(--gold);width:15px;height:15px;margin-top:2px;cursor:pointer;flex-shrink:0}
+.terms-row label{font-size:13px;color:rgba(255,255,255,.3);line-height:1.5;cursor:pointer}
+.terms-row a{color:var(--gold);text-decoration:none}
+.terms-row a:hover{color:var(--gold-lt)}
+
+.submit-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold-dk));border:none;border-radius:10px;color:#08080a;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:all .25s;position:relative;overflow:hidden}
+.submit-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:.2s}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(201,168,76,.3)}
+.submit-btn:hover::after{opacity:1}
+
+.divider{display:flex;align-items:center;gap:14px;margin:20px 0;color:rgba(255,255,255,.12);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
+.google-btn{width:100%;padding:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:rgba(255,255,255,.5);font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s}
+.google-btn:hover{border-color:var(--ga18);color:rgba(255,255,255,.75);background:rgba(255,255,255,.05)}
+
+.login-row{text-align:center;margin-top:24px;font-size:13.5px;color:rgba(255,255,255,.25)}
+.login-row a{color:var(--gold);text-decoration:none;font-weight:600}
+.login-row a:hover{color:var(--gold-lt)}
+
+/* LEFT PANEL */
+.left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px 70px;position:relative;overflow:hidden}
+.left-orb1{position:absolute;top:-200px;right:-100px;width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 65%);pointer-events:none}
+.left-orb2{position:absolute;bottom:-200px;left:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(201,168,76,.04) 0%,transparent 65%);pointer-events:none}
+.left-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.025) 1px,transparent 1px);background-size:70px 70px;mask-image:radial-gradient(ellipse 80% 80% at 70% 50%,black,transparent)}
+
+.plans-label{position:relative;z-index:1;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px}
+.plans-title{position:relative;z-index:1;font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:700;line-height:1.05;margin-bottom:12px;letter-spacing:-.5px}
+.plans-title span{background:linear-gradient(135deg,var(--gold-dk),var(--gold-lt));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.plans-sub{position:relative;z-index:1;font-size:15px;color:rgba(255,255,255,.35);line-height:1.65;margin-bottom:44px;font-weight:300;max-width:380px}
+
+.plan-card{position:relative;z-index:1;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:26px;margin-bottom:16px;transition:all .25s}
+.plan-card.featured{border-color:var(--ga18);background:var(--ga10)}
+.plan-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--ga18);border-radius:50px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px}
+.plan-name{font-size:18px;font-weight:700;margin-bottom:4px}
+.plan-price{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:var(--gold);margin-bottom:14px;line-height:1}
+.plan-price span{font-size:15px;color:rgba(255,255,255,.3);font-family:'Outfit',sans-serif;font-weight:400}
+.plan-features{display:flex;flex-direction:column;gap:8px}
+.plan-feat{display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(255,255,255,.45)}
+.plan-feat svg{width:12px;height:12px;color:var(--gold);flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="right">
+  <div class="form-wrap">
+    <a href="/landing" class="logo-row">
+      <svg class="logo-icon" viewBox="0 0 80 80" fill="none"><defs><linearGradient id="sl" x1="10" y1="0" x2="70" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0c878"/><stop offset="60%" stop-color="#c9a84c"/><stop offset="100%" stop-color="#8a6820"/></linearGradient></defs><path d="M40 12C34 12 22 16 10 26L18 28C14 32 10 38 8 44L20 40C18 48 20 56 24 62L30 54C32 60 36 66 40 70C44 66 48 60 50 54L56 62C60 56 62 48 60 40L72 44C70 38 66 32 62 28L70 26C58 16 46 12 40 12Z" fill="url(#sl)" opacity=".95"/><path d="M40 10C36 10 30 13 28 18C26 23 28 27 32 29C30 31 29 33 30 35C31 37 33 38 35 38L40 36L45 38C47 38 49 37 50 35C51 33 50 31 48 29C52 27 54 23 52 18C50 13 44 10 40 10Z" fill="url(#sl)"/><path d="M38 29L44 29L42 34L40 36L38 34Z" fill="#e8c96a"/><circle cx="40" cy="21" r="4" fill="#c9a84c"/><circle cx="40" cy="21" r="2" fill="#0a0a0c" opacity=".8"/></svg>
+      <span class="logo-name">Eagleon</span>
+    </a>
+
+    <div class="form-title">Create Account</div>
+    <div class="form-sub">Join Eagleon and start using AI agents for free</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="/signup" id="signupForm">
+      <div class="name-row">
+        <div class="field">
+          <label class="field-lbl">First Name</label>
+          <input class="field-input" type="text" name="first_name" placeholder="John" required>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Last Name</label>
+          <input class="field-input" type="text" name="last_name" placeholder="Doe" required>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-lbl">Email Address</label>
+        <input class="field-input" type="email" name="email" id="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label class="field-lbl">Username</label>
+        <input class="field-input" type="text" name="username" id="username" placeholder="eagleon_user" required autocomplete="off">
+        <div class="field-hint">Letters, numbers, underscores only</div>
+      </div>
+      <div class="field">
+        <label class="field-lbl">Password</label>
+        <input class="field-input" type="password" name="password" id="password" placeholder="Min. 8 characters" required oninput="checkStrength(this.value)">
+        <div class="strength-bar" id="strengthBar">
+          <div class="strength-seg" id="seg1"></div>
+          <div class="strength-seg" id="seg2"></div>
+          <div class="strength-seg" id="seg3"></div>
+          <div class="strength-seg" id="seg4"></div>
+        </div>
+        <div class="strength-lbl" id="strengthLbl">Enter a password</div>
+      </div>
+      <div class="field">
+        <label class="field-lbl">Confirm Password</label>
+        <input class="field-input" type="password" name="confirm_password" id="confirm" placeholder="Repeat password" required>
+      </div>
+
+      <div class="terms-row">
+        <input type="checkbox" id="terms" name="terms" required>
+        <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+      </div>
+
+      <button type="submit" class="submit-btn">Create Account →</button>
+    </form>
+
+    <div class="divider">or</div>
+    <button class="google-btn" onclick="alert('Google signup — coming soon!')">
+      <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Sign up with Google
+    </button>
+    <div class="login-row">Already have an account? <a href="/login">Sign in →</a></div>
+  </div>
+</div>
+
+<div class="left">
+  <div class="left-orb1"></div>
+  <div class="left-orb2"></div>
+  <div class="left-grid"></div>
+  <div class="plans-label">What You Get</div>
+  <h2 class="plans-title">Everything<br><span>for Free</span></h2>
+  <p class="plans-sub">Start with our free plan — no credit card, no limits on conversations. Upgrade anytime.</p>
+  <div class="plan-card featured">
+    <div class="plan-badge">✦ Current Plan</div>
+    <div class="plan-name">Free Forever</div>
+    <div class="plan-price">$0 <span>/ month</span></div>
+    <div class="plan-features">
+      <div class="plan-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>All 7 AI agents</div>
+      <div class="plan-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Image generation</div>
+      <div class="plan-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Web search</div>
+      <div class="plan-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Unlimited chat history</div>
+      <div class="plan-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Custom agent builder</div>
+      <div class="plan-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>File upload & analysis</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function checkStrength(val) {
+  const segs = [1,2,3,4].map(i => document.getElementById('seg'+i));
+  const lbl = document.getElementById('strengthLbl');
+  segs.forEach(s => { s.className = 'strength-seg'; });
+  if (!val) { lbl.textContent = 'Enter a password'; return; }
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const cls = score <= 1 ? 'weak' : score <= 2 ? 'medium' : 'strong';
+  const labels = ['','Weak','Fair','Good','Strong'];
+  for (let i = 0; i < score; i++) segs[i].classList.add(cls);
+  lbl.textContent = labels[score] || '';
+  lbl.style.color = cls === 'weak' ? '#f87171' : cls === 'medium' ? '#c9a84c' : '#4ade80';
+}
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+  const p = document.getElementById('password').value;
+  const c = document.getElementById('confirm').value;
+  if (p !== c) {
+    e.preventDefault();
+    document.getElementById('confirm').classList.add('err');
+    alert('Passwords do not match!');
+    return;
+  }
+  const btn = this.querySelector('.submit-btn');
+  btn.textContent = 'Creating account…';
+  btn.style.opacity = '.7';
+  btn.disabled = true;
+});
+</script>
+</body>
+</html>

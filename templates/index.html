@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eagleon AI Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;font-size:14px;transition:background .3s,color .3s}
+
+/* ═══════════════════════════════════════════════════════
+   CSS VARIABLES — DARK (default)
+═══════════════════════════════════════════════════════ */
+:root{
+  --gold:#c9a84c;--gold-lt:#e8c96a;--gold-dk:#a07830;
+  --ga04:rgba(201,168,76,.04);
+  --ga08:rgba(201,168,76,.08);--ga15:rgba(201,168,76,.15);--ga25:rgba(201,168,76,.25);
+  --bg:#0c0c0f;--sidebar:#111116;--panel:#16161c;--el:#1e1e26;--el2:#26262f;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+  --tx:#e8e8e5;--tx2:rgba(232,232,229,.55);--tx3:rgba(232,232,229,.28);
+  --radius:12px;--sidebar-w:260px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.4);
+  --shadow-md:0 4px 16px rgba(0,0,0,.5);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.7);
+}
+
+/* ═══════════════════════════════════════════════════════
+   LIGHT THEME
+═══════════════════════════════════════════════════════ */
+[data-theme="light"]{
+  --bg:#f4f1ea;--sidebar:#eae5db;--panel:#f9f7f2;--el:#e2ddd3;--el2:#d5d0c6;
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.13);
+  --tx:#1a1814;--tx2:rgba(26,24,20,.65);--tx3:rgba(26,24,20,.42);
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,.12);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.18);
+}
+
+/* ═══════════════════════════════════════════════════════
+   LAYOUT — THE ACTUAL APP SHELL
+═══════════════════════════════════════════════════════ */
+body{background:var(--bg);color:var(--tx)}
+
+.app{
+  display:flex;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:var(--sidebar-w);
+  flex-shrink:0;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  overflow:hidden;
+  transition:width .3s cubic-bezier(.4,0,.2,1), opacity .3s, transform .3s;
+  position:relative;
+  z-index:10;
+}
+.sidebar.collapsed{
+  width:0;
+  opacity:0;
+  pointer-events:none;
+}
+
+/* Sidebar Head */
+.sb-head{
+  padding:20px 16px 14px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.sb-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  margin-bottom:12px;
+}
+.sb-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;
+  font-weight:700;
+  color:var(--gold-lt);
+  letter-spacing:.3px;
+}
+.sb-tagline{
+  font-size:10px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--tx3);
+  font-weight:500;
+  margin-bottom:14px;
+  padding-left:2px;
+}
+.new-chat-btn{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  padding:9px 13px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dk));
+  border:none;
+  border-radius:9px;
+  color:#0c0c0f;
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  transition:all .2s;
+  letter-spacing:.2px;
+}
+.new-chat-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 20px rgba(201,168,76,.35);
+}
+.new-chat-btn svg{width:14px;height:14px}
+
+/* Sidebar Section Label */
+.sb-section-lbl{
+  font-size:9.5px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--tx3);
+  font-weight:600;
+  padding:14px 18px 6px;
+}
+
+/* Agent List — fixed height so history always visible */
+.agent-list{
+  padding:4px 8px;
+  flex-shrink:0;
+  max-height:280px;       /* agents ko limit karo */
+  overflow-y:auto;        /* zyada agents ho to scroll */
+}
+.agent-list::-webkit-scrollbar{width:3px}
+.agent-list::-webkit-scrollbar-thumb{background:var(--el2);border-radius:3px}
+.agent-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border-radius:9px;
+  cursor:pointer;
+  transition:all .15s;
+  border:1px solid transparent;
+  margin-bottom:2px;
+}
+.agent-item:hover{
+  background:var(--el);
+  border-color:var(--border);
+}
+.agent-item.active{
+  background:var(--ga08);
+  border-color:var(--ga15);
+}
+.agent-icon{
+  width:28px;
+  height:28px;
+  border-radius:7px;
+  background:var(--el);
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  transition:all .15s;
+}
+.agent-icon svg{width:13px;height:13px;color:var(--tx3)}
+.agent-item:hover .agent-icon,
+.agent-item.active .agent-icon{
+  background:var(--ga08);
+  border-color:var(--ga25);
+}
+.agent-item:hover .agent-icon svg,
+.agent-item.active .agent-icon svg{color:var(--gold)}
+.agent-item-name{
+  font-size:13px;
+  font-weight:500;
+  color:var(--tx2);
+  flex:1;
+}
+.agent-item:hover .agent-item-name{color:var(--tx)}
+.agent-item.active .agent-item-name{color:var(--gold-lt);font-weight:600}
+.agent-dot{
+  width:5px;height:5px;
+  border-radius:50%;
+  background:var(--border2);
+  transition:.15s;
+}
+.agent-item.active .agent-dot{background:var(--gold);box-shadow:0 0 6px rgba(201,168,76,.6)}
+
+/* ── Sidebar inner scroll wrapper ── */
+.sb-body{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  min-height:0;
+}
+.sb-agents-wrap{
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  border-bottom:1px solid var(--border);
+  padding-bottom:6px;
+}
+.sb-hist-wrap{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+}
+
+/* History — fills ALL remaining sidebar space */
+.sb-history{
+  flex:1;
+  overflow-y:auto;
+  padding:4px 8px;
+  min-height:0;
+}
+.sb-history::-webkit-scrollbar{width:3px}
+.sb-history::-webkit-scrollbar-thumb{background:var(--el2);border-radius:3px}
+.hist-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:.15s;
+  border:1px solid transparent;
+  margin-bottom:2px;
+  position:relative;
+}
+.hist-item:hover{background:var(--el);border-color:var(--border)}
+.hist-icon{
+  width:26px;height:26px;
+  border-radius:6px;
+  background:var(--el);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.hist-icon svg{color:var(--tx3)}
+.hist-text{flex:1;min-width:0}
+.hist-title{
+  font-size:12.5px;font-weight:500;
+  color:var(--tx2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hist-meta{font-size:10.5px;color:var(--tx3);margin-top:1px}
+.hist-del{
+  display:none;
+  background:none;border:none;
+  color:var(--tx3);cursor:pointer;
+  padding:3px;border-radius:4px;
+  transition:.15s;
+}
+.hist-item:hover .hist-del{display:flex;align-items:center;justify-content:center}
+.hist-del:hover{color:#f87171;background:rgba(248,113,113,.1)}
+.hist-del svg{width:11px;height:11px}
+
+/* Sidebar Footer */
+.sb-foot{
+  border-top:1px solid var(--border);
+  padding:12px 8px;
+  flex-shrink:0;
+}
+.user-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 10px;
+  border-radius:9px;
+  cursor:pointer;
+  transition:.15s;
+  border:1px solid transparent;
+}
+.user-row:hover{background:var(--el);border-color:var(--border)}
+.user-av{
+  width:34px;height:34px;
+  border-radius:9px;
+  background:linear-gradient(135deg,var(--ga25),var(--ga08));
+  border:1px solid var(--ga25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:var(--gold);
+  flex-shrink:0;
+}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13px;font-weight:600;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-plan{
+  font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--gold);font-weight:600;margin-top:1px;
+}
+
+/* ── Main ── */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  overflow:hidden;
+  background:var(--bg);
+  min-width:0;
+}
+
+/* ── Topbar ── */
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 20px;
+  height:56px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg);
+  flex-shrink:0;
+  position:relative;
+}
+.topbar::after{
+  content:'';
+  position:absolute;bottom:-1px;left:0;right:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--ga08),transparent);
+}
+.topbar-toggle{
+  width:34px;height:34px;
+  border-radius:8px;background:transparent;
+  border:1px solid var(--border);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--tx3);transition:.15s;flex-shrink:0;
+}
+.topbar-toggle:hover{background:var(--el);border-color:var(--border2);color:var(--tx)}
+.topbar-toggle svg{width:16px;height:16px}
+.topbar-title{
+  font-size:14px;font-weight:600;color:var(--tx);
+  flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.topbar-agent-badge{
+  font-size:9.5px;letter-spacing:1.5px;font-weight:700;
+  color:var(--gold);
+  background:var(--ga08);border:1px solid var(--ga15);
+  border-radius:5px;padding:3px 8px;
+}
+.topbar-live{
+  font-size:9px;letter-spacing:1.5px;font-weight:700;
+  color:#4ade80;
+  display:flex;align-items:center;gap:5px;
+}
+.topbar-live::before{
+  content:'';width:5px;height:5px;border-radius:50%;
+  background:#4ade80;
+  box-shadow:0 0 8px rgba(74,222,128,.6);
+  animation:livepulse 2s ease infinite;
+}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.85)}}
+.topbar-actions{display:flex;gap:6px}
+.topbar-btn{
+  width:34px;height:34px;
+  border-radius:8px;background:transparent;
+  border:1px solid var(--border);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--tx3);transition:.15s;
+}
+.topbar-btn:hover{background:var(--el);border-color:var(--border2);color:var(--tx)}
+.topbar-btn svg{width:15px;height:15px}
+
+/* ── Chat Area ── */
+.chat-area{
+  flex:1;
+  overflow-y:auto;
+  padding:24px 0;
+  background:var(--bg);
+}
+.chat-area::-webkit-scrollbar{width:4px}
+.chat-area::-webkit-scrollbar-thumb{background:var(--el2);border-radius:4px}
+.chat-inner{
+  max-width:800px;
+  margin:0 auto;
+  padding:0 20px;
+}
+
+/* ── Empty State ── */
+.empty-state{
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  min-height:60vh;
+  text-align:center;
+  animation:fadeUp .5s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.empty-logo{
+  margin-bottom:20px;
+  filter:drop-shadow(0 8px 24px rgba(201,168,76,.25));
+}
+.empty-h{
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px;font-weight:700;
+  color:var(--tx);margin-bottom:10px;
+  line-height:1.1;
+}
+.empty-h span{color:var(--gold-lt)}
+.empty-p{font-size:14px;color:var(--tx3);margin-bottom:28px;max-width:420px}
+
+.suggestions{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:10px;width:100%;max-width:780px;
+}
+@media(max-width:640px){.suggestions{grid-template-columns:1fr 1fr}}
+.sug-card{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 15px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:11px;
+  cursor:pointer;
+  transition:all .2s;
+  text-align:left;
+}
+.sug-card:hover{
+  background:var(--el);
+  border-color:var(--ga15);
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+.sug-icon{
+  width:32px;height:32px;
+  border-radius:8px;
+  background:var(--ga08);border:1px solid var(--ga15);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.sug-icon svg{width:14px;height:14px;color:var(--gold)}
+.sug-title{font-size:12.5px;font-weight:600;color:var(--tx);margin-bottom:2px}
+.sug-desc{font-size:11px;color:var(--tx3)}
+
+/* ── Messages ── */
+.msg-group{margin-bottom:4px;animation:msgIn .3s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* AI Message */
+.msg-ai{display:flex;align-items:flex-start;gap:12px}
+.msg-av{
+  width:32px;height:32px;
+  border-radius:9px;
+  background:var(--ga08);border:1px solid var(--ga15);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:2px;
+}
+.msg-ai-body{flex:1;min-width:0}
+.msg-ai-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.msg-ai-name{font-size:12.5px;font-weight:700;color:var(--tx)}
+.msg-agent-tag{
+  font-size:9px;letter-spacing:1.5px;font-weight:700;
+  color:var(--gold);background:var(--ga08);border:1px solid var(--ga15);
+  border-radius:4px;padding:2px 6px;
+}
+.msg-time,.msg-user-time{font-size:10.5px;color:var(--tx3)}
+.msg-bubble-ai{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:2px 12px 12px 12px;
+  padding:14px 18px;
+  line-height:1.7;
+  color:var(--tx);
+  font-size:14px;
+  word-break:break-word;
+  transition:background .25s,border-color .25s,color .25s;
+}
+
+/* Light theme AI bubble */
+[data-theme="light"] .msg-bubble-ai{
+  background:#ffffff;
+  border-color:rgba(0,0,0,.1);
+  color:#1a1814;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+[data-theme="light"] .msg-bubble-ai p,
+[data-theme="light"] .msg-bubble-ai li,
+[data-theme="light"] .msg-bubble-ai strong{color:#1a1814}
+[data-theme="light"] .msg-bubble-ai h1,
+[data-theme="light"] .msg-bubble-ai h2,
+[data-theme="light"] .msg-bubble-ai h3{color:var(--gold-dk)}
+[data-theme="light"] .msg-bubble-ai code{color:var(--gold-dk);background:rgba(160,120,48,.1)}
+[data-theme="light"] .msg-bubble-ai pre{background:#2a2420}
+[data-theme="light"] .msg-bubble-ai pre code{background:none!important;color:#e8c96a!important}
+
+/* User message */
+.msg-user{display:flex;justify-content:flex-end;align-items:flex-start;gap:10px}
+.msg-user-inner{display:flex;flex-direction:column;align-items:flex-end;max-width:72%}
+.msg-user-header{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.msg-user-name{font-size:12px;font-weight:500;color:var(--tx3)}
+.msg-bubble-user{
+  background:linear-gradient(135deg,rgba(201,168,76,.14),rgba(201,168,76,.07));
+  border:1px solid var(--ga15);
+  border-radius:12px 2px 12px 12px;
+  padding:12px 16px;line-height:1.6;color:var(--tx);
+  font-size:14px;word-break:break-word;text-align:left;
+}
+[data-theme="light"] .msg-bubble-user{
+  background:linear-gradient(135deg,rgba(180,140,50,.18),rgba(180,140,50,.09));
+  border-color:rgba(180,140,50,.3);
+  color:#1a1814;
+}
+.msg-user-av{
+  width:30px;height:30px;border-radius:8px;
+  background:var(--ga15);border:1px solid var(--ga25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--gold);
+  flex-shrink:0;margin-top:2px;
+}
+
+/* Message actions */
+.msg-actions{
+  display:flex;align-items:center;gap:4px;
+  margin-top:8px;opacity:0;transition:.2s;
+}
+.msg-ai-body:hover .msg-actions,
+.msg-user-inner:hover .msg-actions{opacity:1}
+.msg-act-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 10px;
+  background:var(--el);border:1px solid var(--border2);
+  border-radius:6px;font-size:11px;color:var(--tx3);
+  cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.msg-act-btn:hover{background:var(--el2);color:var(--tx);border-color:var(--ga15)}
+.msg-act-btn svg{width:11px!important;height:11px!important;flex-shrink:0}
+.msg-act-btn.listening{
+  background:var(--ga08);border-color:var(--ga25);color:var(--gold);
+  animation:listenPulse 1.5s ease infinite;
+}
+@keyframes listenPulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* Markdown */
+.msg-bubble-ai pre{
+  background:var(--el);border:1px solid var(--border2);
+  border-radius:8px;padding:14px;margin:10px 0;overflow-x:auto;
+}
+.msg-bubble-ai code{
+  font-family:'JetBrains Mono',monospace;font-size:12.5px;
+  color:#e8c96a;background:rgba(232,201,106,.08);
+  padding:2px 5px;border-radius:4px;
+}
+.msg-bubble-ai pre code{background:none;padding:0;color:#c9a84c}
+.msg-bubble-ai strong{color:var(--tx);font-weight:600}
+.msg-bubble-ai h1,.msg-bubble-ai h2,.msg-bubble-ai h3{
+  font-family:'Cormorant Garamond',serif;
+  color:var(--gold-lt);margin:12px 0 6px;line-height:1.2;
+}
+.msg-bubble-ai h1{font-size:20px}.msg-bubble-ai h2{font-size:17px}.msg-bubble-ai h3{font-size:15px}
+.msg-bubble-ai ul,.msg-bubble-ai ol{padding-left:20px;margin:8px 0}
+.msg-bubble-ai li{margin-bottom:4px;color:var(--tx2)}
+.msg-bubble-ai p{margin-bottom:8px}.msg-bubble-ai p:last-child{margin-bottom:0}
+.msg-bubble-ai a{color:var(--gold);text-decoration:none}
+.msg-bubble-ai hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+.msg-bubble-ai blockquote{border-left:3px solid var(--ga25);padding-left:12px;color:var(--tx2);font-style:italic;margin:8px 0}
+
+/* Code block */
+.code-block{margin:10px 0;border-radius:10px;overflow:hidden;border:1px solid var(--border2)}
+.code-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;background:var(--el2);border-bottom:1px solid var(--border);
+}
+.code-lang{font-size:11px;font-weight:600;color:var(--gold);letter-spacing:.5px;text-transform:uppercase}
+.code-copy-btn{font-size:11px;color:var(--tx3);background:none;border:none;cursor:pointer;padding:2px 8px;border-radius:4px;transition:.15s}
+.code-copy-btn:hover{color:var(--tx);background:var(--el)}
+.code-block pre{margin:0;border:none;border-radius:0;background:var(--el)}
+
+/* ── Video blocks ─────────────────────────────────── */
+.vid-block{border-radius:12px;overflow:hidden;border:1px solid var(--border2);margin:10px 0}
+.vid-results{margin:10px 0}
+.vid-notice{background:var(--el);border-left:3px solid var(--gold);padding:10px 14px;font-size:12px;color:var(--tx2);border-radius:8px;margin-bottom:10px}
+.vid-results-head{font-size:13px;font-weight:600;color:var(--tx2);margin-bottom:10px;padding:4px 0}
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.vid-card{background:var(--el);border-radius:10px;overflow:hidden;border:1px solid var(--border2);cursor:pointer;transition:transform .15s,border-color .15s}
+.vid-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.vid-thumb{
+  width:100%;aspect-ratio:16/9;
+  background-size:cover;background-position:center;background-color:var(--el2);
+  position:relative;display:flex;align-items:center;justify-content:center
+}
+.vid-play-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(201,168,76,.9);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;color:#000;
+  transition:transform .15s
+}
+.vid-card:hover .vid-play-btn{transform:scale(1.1)}
+.vid-dur{position:absolute;bottom:4px;right:6px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;padding:1px 5px;border-radius:4px}
+.vid-info{padding:8px 10px}
+.vid-title{font-size:12px;font-weight:600;color:var(--tx);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vid-meta{font-size:10px;color:var(--tx3);margin-top:3px}
+.vid-open-btn{display:block;text-align:center;padding:6px;font-size:11px;color:var(--gold);border-top:1px solid var(--border);text-decoration:none}
+.vid-open-btn:hover{background:var(--el2)}
+.img-block{margin:10px 0;border-radius:12px;overflow:hidden;border:1px solid var(--border2)}
+.img-loading{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;padding:40px 20px;
+  background:var(--el);
+  font-size:13px;color:var(--tx3);min-height:160px;
+}
+.img-spinner{
+  width:32px;height:32px;border-radius:50%;
+  border:3px solid var(--border2);
+  border-top-color:var(--gold);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.img-block img{width:100%;display:block;max-height:480px;object-fit:contain;background:var(--el)}
+.img-block-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--el2);
+}
+.img-block-footer span{font-size:12px;color:var(--tx3)}
+.img-dl-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;background:var(--ga08);border:1px solid var(--ga15);
+  border-radius:6px;font-size:12px;color:var(--gold);
+  cursor:pointer;transition:.15s;text-decoration:none;
+}
+.img-dl-btn:hover{background:var(--ga15)}
+.img-dl-btn svg{width:12px;height:12px}
+
+/* Search block */
+.search-block{margin:10px 0;background:var(--el);border:1px solid var(--border2);border-radius:10px;overflow:hidden}
+.ai-video-grid{display:flex;flex-direction:column;gap:8px}
+.ai-video-card{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--el2);border-radius:8px;text-decoration:none;border:1px solid var(--border2);transition:all .2s;cursor:pointer}
+.ai-video-card:hover{border-color:var(--gold);background:var(--panel);transform:translateX(3px)}
+.ai-video-icon{font-size:24px;min-width:36px;text-align:center}
+.ai-video-info{flex:1}
+.ai-video-name{color:var(--tx);font-weight:600;font-size:14px;margin-bottom:2px}
+.ai-video-desc{color:var(--tx2);font-size:12px}
+.ai-video-arrow{color:var(--gold);font-size:18px;font-weight:bold}
+.search-header{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px;background:var(--el2);border-bottom:1px solid var(--border);
+  font-size:12px;font-weight:600;color:var(--gold);
+}
+.search-header svg{width:13px;height:13px}
+
+/* Typing indicator */
+.typing-indicator{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.typing-bubble{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:2px 12px 12px 12px;
+  padding:14px 18px;display:flex;align-items:center;gap:5px;
+}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:typingAnim 1.4s ease infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingAnim{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+
+/* ── Quick Action Chips ── */
+.quick-chips{
+  display:flex;align-items:center;gap:7px;
+  flex-wrap:wrap;margin-bottom:10px;
+}
+.q-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 13px;border-radius:20px;
+  background:var(--panel);border:1px solid var(--border2);
+  font-size:12px;font-weight:500;color:var(--tx2);
+  cursor:pointer;transition:all .18s;white-space:nowrap;
+  font-family:"Inter",sans-serif;
+}
+.q-chip svg{width:13px;height:13px;flex-shrink:0}
+.q-chip:hover{background:var(--el);border-color:var(--ga25);color:var(--gold);transform:translateY(-1px);box-shadow:0 4px 12px rgba(201,168,76,.15)}
+.q-chip.img-chip:hover{border-color:#a78bfa;color:#a78bfa;box-shadow:0 4px 12px rgba(167,139,250,.15)}
+.q-chip.yt-chip:hover{border-color:#f87171;color:#f87171;box-shadow:0 4px 12px rgba(248,113,113,.15)}
+.q-chip.stock-chip:hover{border-color:#34d399;color:#34d399;box-shadow:0 4px 12px rgba(52,211,153,.15)}
+.q-chip.ai-chip:hover{border-color:#60a5fa;color:#60a5fa;box-shadow:0 4px 12px rgba(96,165,250,.15)}
+.q-chip.code-chip:hover{border-color:#fbbf24;color:#fbbf24;box-shadow:0 4px 12px rgba(251,191,36,.15)}
+.q-chip.search-chip:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── Input Area ── */
+.input-area{
+  padding:10px 20px 18px;
+  flex-shrink:0;
+  background:var(--bg);
+  border-top:1px solid var(--border);
+}
+.input-inner{max-width:800px;margin:0 auto}
+.input-box{
+  background:var(--panel);
+  border:1.5px solid var(--border2);
+  border-radius:16px;padding:13px 15px;
+  transition:border-color .25s,box-shadow .25s;
+  box-shadow:0 2px 12px rgba(0,0,0,.15);
+}
+.input-box:focus-within{
+  border-color:var(--ga25);
+  box-shadow:0 0 0 3px rgba(201,168,76,.08), 0 4px 20px rgba(0,0,0,.2);
+}
+.input-top{display:flex;align-items:flex-end;gap:10px}
+.input-textarea{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--tx);font-family:'Inter',sans-serif;
+  font-size:14.5px;line-height:1.55;
+  resize:none;max-height:160px;min-height:24px;overflow-y:auto;
+  transition:color .25s;
+}
+.input-textarea::placeholder{color:var(--tx3)}
+.input-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--border);
+}
+.input-tools{display:flex;gap:4px}
+.tool-btn{
+  width:30px;height:30px;border-radius:7px;
+  background:transparent;border:1px solid transparent;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--tx3);transition:.15s;position:relative;
+}
+.tool-btn:hover{background:var(--el2);border-color:var(--border);color:var(--gold)}
+.tool-btn svg{width:15px;height:15px}
+.tool-btn.active{background:var(--ga08);border-color:var(--ga25);color:var(--gold)}
+.tool-btn .tooltip{
+  position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:var(--el2);border:1px solid var(--border2);
+  color:var(--tx);font-size:11px;padding:4px 9px;border-radius:6px;
+  white-space:nowrap;pointer-events:none;opacity:0;transition:.15s;z-index:50;
+}
+.tool-btn:hover .tooltip{opacity:1}
+.input-hint{font-size:11px;color:var(--tx3)}
+.input-hint kbd{
+  display:inline-block;padding:1px 5px;
+  background:var(--el);border:1px solid var(--border2);
+  border-radius:4px;font-size:10px;font-family:'Inter',sans-serif;
+}
+.send-btn{
+  width:36px;height:36px;border-radius:9px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dk));
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;
+}
+.send-btn:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(201,168,76,.4)}
+.send-btn:active{transform:scale(.95)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.send-btn svg{width:16px;height:16px;color:#0c0c0f}
+
+/* Upload preview */
+.upload-preview{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:var(--el);border:1px solid var(--border2);
+  border-radius:8px;margin-bottom:10px;
+}
+.upload-icon{
+  width:28px;height:28px;border-radius:6px;
+  background:var(--ga08);border:1px solid var(--ga15);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.upload-icon svg{width:13px;height:13px;color:var(--gold)}
+.upload-name{font-size:12px;font-weight:500;color:var(--tx);flex:1}
+.upload-size{font-size:11px;color:var(--tx3)}
+.upload-rm{background:none;border:none;cursor:pointer;color:var(--tx3);padding:2px;transition:.15s}
+.upload-rm:hover{color:#f87171}
+.upload-rm svg{width:12px;height:12px}
+
+/* Voice */
+.voice-pulse{
+  display:none;align-items:center;gap:8px;
+  padding:8px 12px;background:rgba(201,168,76,.06);
+  border:1px solid var(--ga15);border-radius:8px;margin-bottom:10px;
+  font-size:12px;color:var(--gold);
+}
+.voice-pulse.active{display:flex}
+.voice-bars{display:flex;gap:2px;align-items:center}
+.voice-bar{width:3px;border-radius:2px;background:var(--gold);animation:voiceBar 1s ease infinite}
+.voice-bar:nth-child(1){height:8px;animation-delay:0s}
+.voice-bar:nth-child(2){height:14px;animation-delay:.1s}
+.voice-bar:nth-child(3){height:10px;animation-delay:.2s}
+.voice-bar:nth-child(4){height:16px;animation-delay:.3s}
+.voice-bar:nth-child(5){height:8px;animation-delay:.4s}
+@keyframes voiceBar{0%,100%{transform:scaleY(.5);opacity:.5}50%{transform:scaleY(1);opacity:1}}
+
+/* ═══════════════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(6px);
+  z-index:200;display:none;align-items:center;justify-content:center;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--panel);border:1px solid var(--border2);
+  border-radius:16px;padding:28px;width:440px;
+  max-width:calc(100vw - 40px);position:relative;
+  animation:modalIn .25s cubic-bezier(.16,1,.3,1);
+  color:var(--tx);
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin-bottom:6px;color:var(--tx)}
+.modal-sub{font-size:13px;color:var(--tx3);margin-bottom:22px}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  width:28px;height:28px;border-radius:6px;
+  background:var(--el);border:1px solid var(--border);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--tx3);transition:.15s;
+}
+.modal-close:hover{color:var(--tx);background:var(--el2)}
+.modal-close svg{width:13px;height:13px}
+.form-field{margin-bottom:16px}
+.form-lbl{
+  font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--tx3);display:block;margin-bottom:6px;font-weight:500;
+}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:var(--el);border:1px solid var(--border2);
+  border-radius:8px;padding:10px 13px;color:var(--tx);
+  font-family:'Inter',sans-serif;font-size:13.5px;outline:none;
+  transition:background .25s,color .25s,border-color .2s;
+  caret-color:var(--gold);
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  border-color:var(--ga25);box-shadow:0 0 0 3px rgba(201,168,76,.07);
+}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--tx3)}
+.form-select option{background:var(--el);color:var(--tx)}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.5}
+.modal-btn{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dk));
+  border:none;border-radius:9px;color:#0c0c0f;
+  font-family:'Inter',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .2s;margin-top:6px;
+}
+.modal-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(201,168,76,.3)}
+
+/* ═══════════════════════════════════════════════════════
+   SETTINGS PANEL
+═══════════════════════════════════════════════════════ */
+.stp{
+  background:var(--panel);border:1px solid var(--border2);
+  border-radius:20px;
+  width:min(900px,96vw);height:min(90vh,680px);
+  display:flex;overflow:hidden;
+  box-shadow:var(--shadow-lg);
+  animation:modalIn .25s cubic-bezier(.16,1,.3,1);
+  position:relative;
+}
+.stp-nav{
+  width:210px;flex-shrink:0;
+  background:var(--sidebar);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:22px 0 16px;overflow-y:auto;
+}
+.stp-nav::-webkit-scrollbar{width:0}
+.stp-nav-head{padding:0 16px 18px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.stp-nav-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--gold-lt)}
+.stp-nav-sub{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--tx3);margin-top:2px}
+.stp-grp{padding:0 8px;margin-bottom:2px}
+.stp-grp-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--tx3);font-weight:600;padding:10px 8px 4px;display:block}
+.stp-ni{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:8px;cursor:pointer;
+  transition:.15s;color:var(--tx2);font-size:13px;font-weight:500;
+  border:1px solid transparent;
+}
+.stp-ni:hover{background:var(--el);color:var(--tx)}
+.stp-ni.on{background:var(--ga08);border-color:var(--ga15);color:var(--gold-lt)}
+.stp-ni-ic{
+  width:28px;height:28px;border-radius:6px;
+  background:var(--el);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.stp-ni-ic svg{width:12px;height:12px;color:var(--tx3)}
+.stp-ni.on .stp-ni-ic svg,.stp-ni:hover .stp-ni-ic svg{color:var(--gold)}
+.stp-ni.on .stp-ni-ic{background:var(--ga08);border-color:var(--ga15)}
+.stp-content{flex:1;overflow-y:auto;padding:28px 30px;min-width:0;background:var(--panel)}
+.stp-content::-webkit-scrollbar{width:3px}
+.stp-content::-webkit-scrollbar-thumb{background:var(--el2);border-radius:4px}
+.stp-sec{display:none;animation:msgIn .2s ease}
+.stp-sec.on{display:block}
+.stp-h{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;margin-bottom:4px;color:var(--tx)}
+.stp-d{font-size:12.5px;color:var(--tx3);margin-bottom:24px}
+.stp-card{background:var(--el);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.stp-card-hd{
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);padding:12px 16px 8px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;font-weight:600;
+}
+.stp-card-hd svg{width:11px;height:11px}
+.stp-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--border);transition:.15s;
+}
+.stp-row:last-child{border:none}
+.stp-row:hover{background:var(--el2)}
+.stp-row-ic{
+  width:32px;height:32px;border-radius:7px;
+  background:var(--panel);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.stp-row-ic svg{width:14px;height:14px;color:var(--gold)}
+.stp-row-info{flex:1;min-width:0}
+.stp-row-name{font-size:13px;font-weight:500;color:var(--tx)}
+.stp-row-desc{font-size:11px;color:var(--tx3);margin-top:1px}
+.tg{
+  width:40px;height:22px;border-radius:11px;
+  background:var(--el2);border:1px solid var(--border2);
+  cursor:pointer;position:relative;transition:.2s;flex-shrink:0;
+}
+.tg.on{background:var(--gold);border-color:var(--gold)}
+.tg::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:14px;height:14px;border-radius:50%;background:#ccc;transition:.2s;
+}
+.tg.on::after{left:21px;background:#0c0c0f}
+.sg-ctrl{display:flex;gap:2px;background:var(--panel);border:1px solid var(--border2);border-radius:8px;padding:2px}
+.sg-btn{
+  padding:5px 11px;border-radius:6px;border:none;
+  background:transparent;color:var(--tx2);
+  font-family:'Inter',sans-serif;font-size:11px;font-weight:500;
+  cursor:pointer;transition:.15s;
+}
+.sg-btn.on{
+  background:var(--el2);color:var(--gold-lt);
+  box-shadow:0 1px 4px rgba(0,0,0,.3);
+  border:1px solid var(--ga15);
+}
+.stp-sel{
+  background:var(--panel);border:1px solid var(--border2);
+  border-radius:7px;padding:7px 28px 7px 11px;
+  color:var(--tx);font-family:'Inter',sans-serif;font-size:12.5px;
+  outline:none;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,.3)' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;
+  min-width:130px;transition:border-color .2s;
+}
+.stp-sel:focus{border-color:var(--ga25)}
+.stp-sel option{background:var(--el)}
+.stp-slider{
+  appearance:none;height:4px;background:var(--el2);
+  border-radius:2px;cursor:pointer;outline:none;flex:1;
+}
+.stp-slider::-webkit-slider-thumb{
+  appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.15);cursor:pointer;
+}
+.danger-card{
+  background:rgba(224,85,85,.04);border:1px solid rgba(224,85,85,.15);
+  border-radius:12px;overflow:hidden;margin-top:8px;
+}
+/* Theme cards */
+.theme-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.theme-card{
+  border-radius:10px;border:2px solid var(--border);
+  overflow:hidden;cursor:pointer;transition:.2s;position:relative;
+}
+.theme-card:hover{border-color:var(--ga25);transform:translateY(-2px)}
+.theme-card.on{border-color:var(--gold)}
+.theme-card.on::after{
+  content:'✓';position:absolute;top:7px;right:7px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--gold);color:#0c0c0f;
+  font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.theme-prev{height:56px;display:flex;align-items:flex-end;padding:8px;gap:4px}
+.theme-dark .theme-prev{background:#0b0b0e}
+.theme-light .theme-prev{background:#f0ede6}
+.tp-b{height:7px;border-radius:3px}
+.theme-dark .tp-b{background:#2a2a36}
+.theme-light .tp-b{background:#d8d3c6}
+.tp-b:first-child{flex:1}.tp-b:last-child{width:28%;background:var(--gold)!important}
+.theme-lbl{
+  font-size:11px;font-weight:500;
+  padding:8px 11px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:5px;
+}
+.theme-dark .theme-lbl{background:#131318;color:var(--tx)}
+.theme-light .theme-lbl{background:#faf9f5;color:#1c1a14;border-color:rgba(0,0,0,.08)}
+.stp-foot{
+  border-top:1px solid var(--border);padding:14px 30px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--sidebar);flex-shrink:0;
+}
+.stp-save-ind{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--tx3)}
+.stp-save-dot{width:5px;height:5px;border-radius:50%;background:#4ade80;animation:livepulse 3s ease infinite}
+.stp-close-abs{
+  position:absolute;top:14px;right:14px;
+  width:28px;height:28px;border-radius:6px;
+  background:var(--el);border:1px solid var(--border);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--tx3);transition:.15s;z-index:10;
+}
+.stp-close-abs:hover{background:var(--el2);color:var(--tx)}
+.stp-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 16px;border-radius:7px;
+  font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;
+  cursor:pointer;transition:.18s;border:1px solid transparent;
+}
+.stp-btn-ghost{background:var(--el);border-color:var(--border2);color:var(--tx2)}
+.stp-btn-ghost:hover{background:var(--el2);color:var(--tx)}
+.stp-btn-gold{
+  background:linear-gradient(135deg,var(--gold),var(--gold-dk));
+  color:#0c0c0f;font-weight:700;
+  box-shadow:0 4px 14px rgba(201,168,76,.2);
+}
+.stp-btn-gold:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(201,168,76,.3)}
+.stp-btn-danger{background:rgba(224,85,85,.08);border-color:rgba(224,85,85,.2);color:#e05555}
+.stp-btn-danger:hover{background:rgba(224,85,85,.15)}
+.stp-btn svg{width:12px;height:12px}
+.stp-info-strip{
+  display:flex;align-items:center;gap:9px;
+  padding:11px 14px;background:var(--ga08);border:1px solid var(--ga15);
+  border-radius:9px;margin-bottom:14px;font-size:12.5px;color:var(--gold-lt);
+}
+.stp-info-strip svg{width:13px;height:13px;flex-shrink:0}
+.mono-tag{
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  color:var(--gold);background:var(--ga08);border:1px solid var(--ga15);
+  padding:2px 7px;border-radius:5px;
+}
+.logout-btn{
+  width:100%;padding:10px;
+  background:rgba(192,80,80,.08);border:1px solid rgba(192,80,80,.2);
+  border-radius:8px;color:#f87171;
+  font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;transition:.2s;margin-top:8px;
+}
+.logout-btn:hover{background:rgba(192,80,80,.15)}
+
+/* ── Toast ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(8px);
+  background:var(--el2);border:1px solid var(--border2);
+  border-radius:9px;padding:10px 18px;font-size:13px;color:var(--tx);
+  z-index:300;opacity:0;transition:all .3s;pointer-events:none;
+  white-space:nowrap;display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.gold{border-color:var(--ga15);color:var(--gold-lt)}
+.toast svg{width:14px;height:14px}
+
+/* Scrollbars */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--el2);border-radius:4px}
+
+/* Light theme specific overrides that CSS vars can't catch */
+[data-theme="light"] .stp-card{background:var(--el)}
+[data-theme="light"] .stp-nav{background:var(--sidebar)}
+[data-theme="light"] .stp-foot{background:var(--sidebar)}
+[data-theme="light"] .stp-content{background:var(--panel)}
+[data-theme="light"] .stp-row-ic{background:var(--panel)}
+[data-theme="light"] .stp-sel{background:var(--panel)}
+[data-theme="light"] .sg-ctrl{background:var(--el)}
+[data-theme="light"] .sg-btn.on{background:var(--panel)}
+[data-theme="light"] .code-block{background:#2a2420;border-color:rgba(0,0,0,.3)}
+[data-theme="light"] .code-header{background:#1e1a18;border-color:rgba(0,0,0,.25);color:#c8b88a}
+[data-theme="light"] .topbar-agent-badge{color:var(--gold-dk)}
+[data-theme="light"] .stp-sel option{background:#e8e3da;color:#1a1814}
+[data-theme="light"] .form-select option{background:#e8e3da;color:#1a1814}
+[data-theme="light"] .toast{background:#2a2520;color:#f0ede6}
+[data-theme="light"] .stp-save-dot{background:#4ade80}
+[data-theme="light"] .agent-item.active .agent-item-name{color:var(--gold-dk)}
+[data-theme="light"] .hist-title{color:var(--tx2)}
+[data-theme="light"] .new-chat-btn{color:#0c0c0f}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══════════════════ SIDEBAR ══════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <a href="#" class="sb-brand">
+        <svg width="32" height="32" viewBox="0 0 80 80" fill="none">
+          <defs>
+            <linearGradient id="lg" x1="10" y1="0" x2="70" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f0c878"/>
+              <stop offset="60%" stop-color="#c9a84c"/>
+              <stop offset="100%" stop-color="#8a6820"/>
+            </linearGradient>
+          </defs>
+          <path d="M40 12C34 12 22 16 10 26L18 28C14 32 10 38 8 44L20 40C18 48 20 56 24 62L30 54C32 60 36 66 40 70C44 66 48 60 50 54L56 62C60 56 62 48 60 40L72 44C70 38 66 32 62 28L70 26C58 16 46 12 40 12Z" fill="url(#lg)" opacity=".95"/>
+          <path d="M40 10C36 10 30 13 28 18C26 23 28 27 32 29C30 31 29 33 30 35C31 37 33 38 35 38L40 36L45 38C47 38 49 37 50 35C51 33 50 31 48 29C52 27 54 23 52 18C50 13 44 10 40 10Z" fill="url(#lg)"/>
+          <path d="M38 29L44 29L42 34L40 36L38 34Z" fill="#e8c96a"/>
+          <circle cx="40" cy="21" r="4" fill="#c9a84c"/>
+          <circle cx="40" cy="21" r="2" fill="#0c0c0f" opacity=".8"/>
+        </svg>
+        <span class="sb-name">Eagleon</span>
+      </a>
+      <div class="sb-tagline">AI Platform</div>
+      <button class="new-chat-btn" onclick="newChat()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Conversation
+      </button>
+    </div>
+
+    <!-- sb-body: agents + history flex container -->
+    <div class="sb-body">
+
+      <!-- TOP: Agents section (fixed height) -->
+      <div class="sb-agents-wrap">
+        <div class="sb-section-lbl">Agents</div>
+        <div class="agent-list" id="agentList">
+          <div class="agent-item active" data-agent="general" onclick="selectAgent(this)">
+            <div class="agent-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+            <span class="agent-item-name">General</span><span class="agent-dot"></span>
+          </div>
+          <div class="agent-item" data-agent="coder" onclick="selectAgent(this)">
+            <div class="agent-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+            <span class="agent-item-name">Coder</span><span class="agent-dot"></span>
+          </div>
+          <div class="agent-item" data-agent="writer" onclick="selectAgent(this)">
+            <div class="agent-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+            <span class="agent-item-name">Writer</span><span class="agent-dot"></span>
+          </div>
+          <div class="agent-item" data-agent="researcher" onclick="selectAgent(this)">
+            <div class="agent-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+            <span class="agent-item-name">Researcher</span><span class="agent-dot"></span>
+          </div>
+          <div class="agent-item" data-agent="analyst" onclick="selectAgent(this)">
+            <div class="agent-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <span class="agent-item-name">Analyst</span><span class="agent-dot"></span>
+          </div>
+          <div class="agent-item" data-agent="designer" onclick="selectAgent(this)">
+            <div class="agent-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+            <span class="agent-item-name">Designer</span><span class="agent-dot"></span>
+          </div>
+          <div class="agent-item" data-agent="custom" onclick="selectAgent(this)">
+            <div class="agent-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></div>
+            <span class="agent-item-name">Custom Agent</span><span class="agent-dot"></span>
+          </div>
+        </div>
+        <!-- Create Custom Agent button -->
+        <div style="padding:4px 8px 8px">
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:.18s;color:var(--gold);font-size:12.5px;font-weight:500;border:1px solid transparent"
+            onmouseover="this.style.background='var(--ga08)';this.style.borderColor='var(--ga15)'"
+            onmouseout="this.style.background='';this.style.borderColor='transparent'"
+            onclick="openModal('customAgentModal')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Create Custom Agent
+          </div>
+        </div>
+      </div><!-- end sb-agents-wrap -->
+
+      <!-- BOTTOM: Conversations history (takes all remaining space) -->
+      <div class="sb-hist-wrap">
+        <div class="sb-section-lbl">Conversations</div>
+        <div class="sb-history" id="historyList">
+          <div style="padding:20px 10px;text-align:center;color:var(--tx3);font-size:12px">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 8px;display:block;color:var(--tx3)" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            No conversations yet
+          </div>
+        </div>
+      </div><!-- end sb-hist-wrap -->
+
+    </div><!-- end sb-body -->
+
+    <div class="sb-foot">
+      <div class="user-row" onclick="openModal('settingsModal')">
+        <div class="user-av" id="userAv">U</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">User</div>
+          <div class="user-plan" id="userPlan">FREE</div>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--tx3);flex-shrink:0" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════════════ MAIN ══════════════════ -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="topbar-toggle" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title" id="topbarTitle">New Conversation</div>
+      <div class="topbar-actions">
+        <button class="topbar-btn" title="Clear chat" onclick="clearChat()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        </button>
+        <button class="topbar-btn" title="Settings" onclick="openModal('settingsModal')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat Area -->
+    <div class="chat-area" id="chatArea">
+      <div class="chat-inner" id="chatInner">
+        <div class="empty-state" id="emptyState">
+          <svg class="empty-logo" width="64" height="64" viewBox="0 0 80 80" fill="none">
+            <defs><linearGradient id="elg" x1="10" y1="0" x2="70" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0c878"/><stop offset="60%" stop-color="#c9a84c"/><stop offset="100%" stop-color="#8a6820"/></linearGradient></defs>
+            <path d="M40 12C34 12 22 16 10 26L18 28C14 32 10 38 8 44L20 40C18 48 20 56 24 62L30 54C32 60 36 66 40 70C44 66 48 60 50 54L56 62C60 56 62 48 60 40L72 44C70 38 66 32 62 28L70 26C58 16 46 12 40 12Z" fill="url(#elg)" opacity=".95"/>
+            <path d="M40 10C36 10 30 13 28 18C26 23 28 27 32 29C30 31 29 33 30 35C31 37 33 38 35 38L40 36L45 38C47 38 49 37 50 35C51 33 50 31 48 29C52 27 54 23 52 18C50 13 44 10 40 10Z" fill="url(#elg)"/>
+            <path d="M38 29L44 29L42 34L40 36L38 34Z" fill="#e8c96a"/>
+            <circle cx="40" cy="21" r="4" fill="#c9a84c"/>
+            <circle cx="40" cy="21" r="2" fill="#0c0c0f" opacity=".8"/>
+          </svg>
+          <h1 class="empty-h">How can <span>Eagleon</span> help?</h1>
+          <p class="empty-p">Your intelligent AI agent platform. Choose an agent and start a conversation.</p>
+          <div class="suggestions">
+            <div class="sug-card" onclick="fillInput('Write a professional email to my team about project updates')">
+              <div class="sug-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+              <div><div class="sug-title">Write an email</div><div class="sug-desc">Professional team update</div></div>
+            </div>
+            <div class="sug-card" onclick="fillInput('Write a Python function to sort a list of dictionaries by a key')">
+              <div class="sug-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+              <div><div class="sug-title">Write code</div><div class="sug-desc">Python, JS and more</div></div>
+            </div>
+            <div class="sug-card" onclick="fillInput('generate image of a futuristic city at night with neon lights')">
+              <div class="sug-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+              <div><div class="sug-title">Generate image</div><div class="sug-desc">AI art and visuals</div></div>
+            </div>
+            <div class="sug-card" onclick="fillInput('search latest news about artificial intelligence trends 2025')">
+              <div class="sug-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+              <div><div class="sug-title">Search the web</div><div class="sug-desc">Live news and research</div></div>
+            </div>
+            <div class="sug-card" onclick="fillInput('search youtube for ')" style="border-color:rgba(248,113,113,.2)">
+              <div class="sug-icon" style="background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#f87171"/></svg></div>
+              <div><div class="sug-title">YouTube Video</div><div class="sug-desc">Search &amp; watch videos</div></div>
+            </div>
+            <div class="sug-card" onclick="fillInput('find stock video of ')" style="border-color:rgba(52,211,153,.2)">
+              <div class="sug-icon" style="background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3)"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+              <div><div class="sug-title">Stock Video</div><div class="sug-desc">Pexels &amp; Pixabay footage</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <div class="input-inner">
+        <div class="upload-preview" id="uploadPreview" style="display:none">
+          <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div class="upload-name" id="uploadName">file.txt</div>
+          <div class="upload-size" id="uploadSize">0 KB</div>
+          <button class="upload-rm" onclick="removeUpload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+        <div class="voice-pulse" id="voicePulse">
+          <div class="voice-bars"><div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div><div class="voice-bar"></div></div>
+          Listening...
+          <button style="margin-left:auto;background:none;border:none;color:var(--gold);cursor:pointer;font-size:12px" onclick="stopVoice()">Stop</button>
+        </div>
+        <div class="quick-chips" id="quickChips">
+          <button class="q-chip img-chip" onclick="quickAction('image')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Generate Image
+          </button>
+          <button class="q-chip yt-chip" onclick="quickAction('youtube')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58 2.78 2.78 0 001.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 001.95-1.96A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg>
+            YouTube Search
+          </button>
+          <button class="q-chip code-chip" onclick="quickAction('code')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Write Code
+          </button>
+          <button class="q-chip search-chip" onclick="quickAction('search')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Web Search
+          </button>
+        </div>
+        <div class="input-box">
+          <div class="input-top">
+            <textarea class="input-textarea" id="msgInput" placeholder="Message Eagleon... (or use chips above)" rows="1"
+              onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div class="input-bottom">
+            <div class="input-tools">
+              <button class="tool-btn" onclick="triggerUpload()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span class="tooltip">Upload file</span>
+              </button>
+              <button class="tool-btn" onclick="insertImagePrompt()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span class="tooltip">Generate image</span>
+              </button>
+              <button class="tool-btn" id="voiceBtn" onclick="toggleVoice()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                <span class="tooltip">Voice input</span>
+              </button>
+            </div>
+            <div class="input-hint"><kbd>Enter</kbd> send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> new line</div>
+          </div>
+        </div>
+        <input type="file" id="fileInput" style="display:none" accept=".txt,.py,.js,.html,.css,.json,.md,.csv" onchange="handleFileUpload(event)">
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════ CUSTOM AGENT MODAL ══════════════════ -->
+<div class="modal-overlay" id="customAgentModal" onclick="closeModalOutside('customAgentModal',event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('customAgentModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <div class="modal-title">Create Custom Agent</div>
+    <div class="modal-sub">Build a personalized AI agent with your own instructions</div>
+    <div class="form-field"><label class="form-lbl">Agent Name</label><input class="form-input" id="agentName" placeholder="e.g. My Support Bot"></div>
+    <div class="form-field"><label class="form-lbl">Instructions</label><textarea class="form-textarea" id="agentInstructions" placeholder="You are a helpful assistant that..."></textarea></div>
+    <div class="form-field"><label class="form-lbl">Tone</label>
+      <select class="form-select" id="agentTone">
+        <option value="professional">Professional</option><option value="friendly">Friendly</option>
+        <option value="concise">Concise</option><option value="creative">Creative</option><option value="technical">Technical</option>
+      </select>
+    </div>
+    <div class="form-field"><label class="form-lbl">Focus Area</label>
+      <select class="form-select" id="agentFocus">
+        <option value="general">General</option><option value="coding">Coding</option>
+        <option value="writing">Writing</option><option value="research">Research</option><option value="business">Business</option>
+      </select>
+    </div>
+    <button class="modal-btn" onclick="saveCustomAgent()">Create Agent</button>
+  </div>
+</div>
+
+<!-- ══════════════════ SETTINGS PANEL ══════════════════ -->
+<div class="modal-overlay" id="settingsModal" onclick="closeModalOutside('settingsModal',event)">
+  <div class="stp" style="position:relative">
+    <button class="stp-close-abs" onclick="closeModal('settingsModal')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <nav class="stp-nav">
+      <div class="stp-nav-head">
+        <div class="stp-nav-title">Eagleon</div>
+        <div class="stp-nav-sub">Settings</div>
+      </div>
+      <div class="stp-grp">
+        <span class="stp-grp-lbl">Interface</span>
+        <div class="stp-ni on" data-s="appearance" onclick="stpGo(this)">
+          <div class="stp-ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg></div>Appearance
+        </div>
+        <div class="stp-ni" data-s="chat" onclick="stpGo(this)">
+          <div class="stp-ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>Chat Settings
+        </div>
+      </div>
+      <div class="stp-grp">
+        <span class="stp-grp-lbl">AI</span>
+        <div class="stp-ni" data-s="ai" onclick="stpGo(this)">
+          <div class="stp-ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div>AI Behavior
+        </div>
+        <div class="stp-ni" data-s="model" onclick="stpGo(this)">
+          <div class="stp-ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/></svg></div>Model Settings
+        </div>
+      </div>
+      <div class="stp-grp">
+        <span class="stp-grp-lbl">System</span>
+        <div class="stp-ni" data-s="privacy" onclick="stpGo(this)">
+          <div class="stp-ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>Privacy & Data
+        </div>
+        <div class="stp-ni" data-s="account" onclick="stpGo(this)">
+          <div class="stp-ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>Account
+        </div>
+      </div>
+    </nav>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div class="stp-content" id="stpContent">
+
+        <!-- APPEARANCE -->
+        <div class="stp-sec on" id="stp-appearance">
+          <h2 class="stp-h">Appearance</h2>
+          <p class="stp-d">Customize how Eagleon looks and feels.</p>
+          <div class="stp-card">
+            <div class="stp-card-hd">Theme</div>
+            <div style="padding:14px 16px">
+              <div class="theme-cards">
+                <div class="theme-card theme-dark on" id="tcDark" onclick="setTheme('dark')">
+                  <div class="theme-prev"><div class="tp-b"></div><div class="tp-b"></div></div>
+                  <div class="theme-lbl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>Dark Mode</div>
+                </div>
+                <div class="theme-card theme-light" id="tcLight" onclick="setTheme('light')">
+                  <div class="theme-prev"><div class="tp-b"></div><div class="tp-b"></div></div>
+                  <div class="theme-lbl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>Light Mode</div>
+                </div>
+              </div>
+              <p style="font-size:11px;color:var(--tx3);margin-top:6px">Theme changes apply instantly across the whole app.</p>
+            </div>
+          </div>
+          <div class="stp-card">
+            <div class="stp-card-hd">Typography & Layout</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Font Size</div><div class="stp-row-desc">Chat message text size</div></div>
+              <div class="sg-ctrl">
+                <button class="sg-btn" onclick="sgClick(this);setFontSize('13px')">S</button>
+                <button class="sg-btn on" onclick="sgClick(this);setFontSize('14px')">M</button>
+                <button class="sg-btn" onclick="sgClick(this);setFontSize('16px')">L</button>
+              </div>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Compact Layout</div><div class="stp-row-desc">Reduce padding for denser view</div></div>
+              <div class="tg" onclick="this.classList.toggle('on');setCompact(this.classList.contains('on'))"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHAT SETTINGS -->
+        <div class="stp-sec" id="stp-chat">
+          <h2 class="stp-h">Chat Settings</h2>
+          <p class="stp-d">Control how conversations behave and appear.</p>
+          <div class="stp-card">
+            <div class="stp-card-hd">Behavior</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Auto-scroll to latest</div><div class="stp-row-desc">Automatically scroll to new messages</div></div>
+              <div class="tg on" id="tgScroll" onclick="stpToggle(this,'scroll')"></div>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Typing indicator</div><div class="stp-row-desc">Show animated dots when AI is generating</div></div>
+              <div class="tg on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Message timestamps</div><div class="stp-row-desc">Show time next to each message</div></div>
+              <div class="tg on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+          <div class="stp-card">
+            <div class="stp-card-hd">Formatting</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Markdown rendering</div><div class="stp-row-desc">Bold, italic, headers, code blocks</div></div>
+              <div class="tg on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Syntax highlighting</div><div class="stp-row-desc">Colorize code blocks automatically</div></div>
+              <div class="tg on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI BEHAVIOR -->
+        <div class="stp-sec" id="stp-ai">
+          <h2 class="stp-h">AI Behavior</h2>
+          <p class="stp-d">Tune how Eagleon responds and what it can do.</p>
+          <div class="stp-card">
+            <div class="stp-card-hd">Response Style</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="3" y2="18"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Response length</div><div class="stp-row-desc">How verbose AI responses should be</div></div>
+              <div class="sg-ctrl"><button class="sg-btn" onclick="sgClick(this)">Short</button><button class="sg-btn on" onclick="sgClick(this)">Medium</button><button class="sg-btn" onclick="sgClick(this)">Detailed</button></div>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Creativity <span class="mono-tag" id="tempLbl">0.7</span></div><div class="stp-row-desc">Higher = more creative, lower = more precise</div></div>
+              <input type="range" class="stp-slider" min="0" max="1" step="0.1" value="0.7" style="min-width:120px" oninput="document.getElementById('tempLbl').textContent=parseFloat(this.value).toFixed(1)">
+            </div>
+          </div>
+          <div class="stp-card">
+            <div class="stp-card-hd">Capabilities</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Image generation</div><div class="stp-row-desc">Enable "generate image of..." commands</div></div>
+              <div class="tg on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Web search tool</div><div class="stp-row-desc">Let the AI search the internet live</div></div>
+              <div class="tg on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Code execution</div><div class="stp-row-desc">Run Python & JavaScript in sandbox</div></div>
+              <div class="tg on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODEL SETTINGS -->
+        <div class="stp-sec" id="stp-model">
+          <h2 class="stp-h">Model Settings</h2>
+          <p class="stp-d">Select the AI model powering your conversations.</p>
+          <div class="stp-info-strip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Model changes take effect on the next conversation.</div>
+          <div class="stp-card">
+            <div class="stp-card-hd">Language Model</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Active model</div><div class="stp-row-desc">Powered by Groq for fast inference</div></div>
+              <select class="stp-sel">
+                <option value="llama-3.3-70b-versatile" selected>Llama 3.3 70B</option>
+                <option value="llama-3.1-8b-instant">Llama 3.1 8B (Fast)</option>
+                <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+                <option value="gemma2-9b-it">Gemma 2 9B</option>
+              </select>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Max tokens <span class="mono-tag" id="tokLbl">2048</span></div><div class="stp-row-desc">Maximum length of AI responses</div></div>
+              <input type="range" class="stp-slider" min="512" max="8192" step="512" value="2048" style="min-width:120px" oninput="document.getElementById('tokLbl').textContent=this.value">
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Image model</div><div class="stp-row-desc">Pollinations.ai — Free & Unlimited ✅</div></div>
+              <select class="stp-sel" id="imgModelSel" onchange="saveImgModel(this.value)">
+                <option value="turbo" selected>Turbo — Fastest ⚡</option>
+                <option value="flux">FLUX — Best Quality</option>
+                <option value="flux-realism">FLUX Realism — Photorealistic</option>
+                <option value="flux-anime">FLUX Anime — Anime Style</option>
+                <option value="flux-3d">FLUX 3D — 3D Art</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRIVACY -->
+        <div class="stp-sec" id="stp-privacy">
+          <h2 class="stp-h">Privacy & Data</h2>
+          <p class="stp-d">Control how your data is stored and used.</p>
+          <div class="stp-card">
+            <div class="stp-card-hd">Data Storage</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Save conversation history</div><div class="stp-row-desc">Store chats in local database</div></div>
+              <div class="tg on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Usage analytics</div><div class="stp-row-desc">Anonymous usage data to improve platform</div></div>
+              <div class="tg" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+          <div class="stp-card">
+            <div class="stp-card-hd">Export</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Export conversations</div><div class="stp-row-desc">Download all chats as JSON or Markdown</div></div>
+              <div style="display:flex;gap:7px">
+                <button class="stp-btn stp-btn-ghost" onclick="showToast('Exporting JSON...')">JSON</button>
+                <button class="stp-btn stp-btn-ghost" onclick="showToast('Exporting MD...')">MD</button>
+              </div>
+            </div>
+          </div>
+          <div class="danger-card">
+            <div class="stp-card-hd" style="color:#e05555;border-color:rgba(224,85,85,.15)">Danger Zone</div>
+            <div class="stp-row">
+              <div class="stp-row-ic" style="background:rgba(224,85,85,.08);border-color:rgba(224,85,85,.2)"><svg viewBox="0 0 24 24" fill="none" stroke="#e05555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name" style="color:#e05555">Delete all chats</div><div class="stp-row-desc">Permanently remove all conversation history</div></div>
+              <button class="stp-btn stp-btn-danger" onclick="confirmDelAll()">Delete All</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCOUNT -->
+        <div class="stp-sec" id="stp-account">
+          <h2 class="stp-h">Account</h2>
+          <p class="stp-d" id="stpEmail">Manage your Eagleon account.</p>
+          <div class="stp-card">
+            <div class="stp-card-hd">Profile</div>
+            <div class="stp-row">
+              <div style="width:40px;height:40px;border-radius:50%;background:var(--ga15);border:1px solid var(--ga25);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--gold);flex-shrink:0" id="stpAvatar">U</div>
+              <div class="stp-row-info"><div class="stp-row-name" id="stpName">User</div><div class="stp-row-desc" id="stpPlan">Eagleon Free</div></div>
+            </div>
+          </div>
+          <div class="stp-card">
+            <div class="stp-card-hd">Preferences</div>
+            <div class="stp-row">
+              <div class="stp-row-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg></div>
+              <div class="stp-row-info"><div class="stp-row-name">Sound effects</div><div class="stp-row-desc">Play sounds on send/receive</div></div>
+              <div class="tg" id="tgSound" onclick="stpToggle(this,'sound')"></div>
+            </div>
+          </div>
+          <button class="logout-btn" onclick="window.location.href='/logout'">Sign Out of Eagleon</button>
+        </div>
+      </div>
+
+      <div class="stp-foot">
+        <div class="stp-save-ind"><div class="stp-save-dot"></div><span id="stpSaveStatus">All changes saved</span></div>
+        <div style="display:flex;gap:8px">
+          <button class="stp-btn stp-btn-ghost" onclick="closeModal('settingsModal')">Close</button>
+          <button class="stp-btn stp-btn-gold" onclick="stpSave()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════ */
+const state={
+  sessionId:genId(), agent:'general', history:[],
+  isLoading:false, uploadContent:null, uploadName:null,
+  voiceRec:null, isVoice:false, isSpeaking:false,
+  settings:{scroll:true,sound:false}
+};
+
+function genId(){return 'sess_'+Math.random().toString(36).substr(2,12);}
+
+/* ══════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', async()=>{
+  // Restore theme
+  const saved = localStorage.getItem('eagleon_theme') || 'dark';
+  setTheme(saved, false); // false = no toast on init
+
+  // Preload TTS voices
+  if(typeof speechSynthesis !== 'undefined'){
+    speechSynthesis.getVoices();
+    speechSynthesis.addEventListener('voiceschanged',()=>{},{once:true});
+  }
+
+  await loadUser();
+  await loadHistory();
+  document.getElementById('msgInput').addEventListener('input', updateSendBtn);
+});
+
+/* ══════════════════════════════════════════════════════
+   THEME — Clean CSS variable approach
+══════════════════════════════════════════════════════ */
+function setTheme(t, toast=true){
+  // Set data-theme — ALL CSS vars update automatically
+  document.documentElement.setAttribute('data-theme', t);
+
+  // Update theme card UI
+  document.getElementById('tcDark').classList.toggle('on', t==='dark');
+  document.getElementById('tcLight').classList.toggle('on', t==='light');
+
+  // Persist
+  localStorage.setItem('eagleon_theme', t);
+
+  if(toast) showToast(t==='light' ? '☀️ Light mode' : '🌙 Dark mode');
+}
+
+function setFontSize(sz){
+  document.querySelectorAll('.msg-bubble-ai,.msg-bubble-user').forEach(el=>el.style.fontSize=sz);
+}
+function setCompact(on){
+  document.querySelectorAll('.msg-bubble-ai,.msg-bubble-user').forEach(el=>{
+    el.style.padding = on ? '8px 12px' : '';
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   TTS — Listen / Stop
+══════════════════════════════════════════════════════ */
+const LISTEN_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg>Listen';
+const STOP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop';
+let _ttsBtn=null, _ttsActive=false;
+
+function _ttsReset(){
+  _ttsActive=false; state.isSpeaking=false;
+  if(_ttsBtn){_ttsBtn.classList.remove('listening');_ttsBtn.innerHTML=LISTEN_ICON;_ttsBtn=null;}
+  document.querySelectorAll('.msg-act-btn.listening').forEach(b=>{b.classList.remove('listening');b.innerHTML=LISTEN_ICON;});
+}
+
+function _doSpeak(text,btn){
+  if(!window.speechSynthesis){showToast('❌ TTS not supported',false);return;}
+  const clean=text.replace(/```[\s\S]*?```/g,'code block').replace(/[#*`_~\[\]>]/g,'').replace(/\s+/g,' ').trim();
+  if(!clean){showToast('Nothing to read',false);_ttsReset();return;}
+  const u=new SpeechSynthesisUtterance(clean);
+  u.lang='en-US';u.rate=0.92;u.pitch=1;u.volume=1;
+  const voices=speechSynthesis.getVoices();
+  const pick=fn=>voices.find(fn);
+  u.voice=pick(v=>v.name.includes('Aria')&&v.lang.startsWith('en'))
+    ||pick(v=>v.name.includes('Google US English'))
+    ||pick(v=>v.lang==='en-US'&&!v.localService)
+    ||pick(v=>v.lang.startsWith('en'))||voices[0]||null;
+  u.onstart=()=>{_ttsActive=true;state.isSpeaking=true;btn.classList.add('listening');btn.innerHTML=STOP_ICON;};
+  u.onend=()=>_ttsReset();
+  u.onerror=e=>{if(e.error&&e.error!=='interrupted'&&e.error!=='canceled')showToast('Speech error: '+e.error,false);_ttsReset();};
+  speechSynthesis.cancel();
+  setTimeout(()=>{try{speechSynthesis.speak(u);setTimeout(()=>{try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}},200);}catch(err){showToast('Could not start speech',false);_ttsReset();}},150);
+}
+
+function speakText(text,btn){
+  _ttsBtn=btn;
+  const voices=speechSynthesis.getVoices();
+  if(voices&&voices.length>0){_doSpeak(text,btn);}
+  else{
+    let fired=false;
+    const go=()=>{if(fired)return;fired=true;speechSynthesis.removeEventListener('voiceschanged',go);_doSpeak(text,btn);};
+    speechSynthesis.addEventListener('voiceschanged',go);
+    setTimeout(go,2000);
+  }
+}
+
+function toggleListen(btn,mid){
+  if(!window.speechSynthesis){showToast('❌ Speech not supported',false);return;}
+  if(state.isSpeaking||_ttsActive){speechSynthesis.cancel();_ttsReset();return;}
+  const text=btn._listenText||document.getElementById(mid)?.innerText||'';
+  if(!text.trim()){showToast('Nothing to read',false);return;}
+  document.querySelectorAll('.msg-act-btn.listening').forEach(b=>{b.classList.remove('listening');b.innerHTML=LISTEN_ICON;});
+  speakText(text,btn);
+}
+
+/* ══════════════════════════════════════════════════════
+   USER & HISTORY
+══════════════════════════════════════════════════════ */
+async function loadUser(){
+  try{
+    const r=await fetch('/api/me');
+    if(r.ok){
+      const u=await r.json();
+      const fn=u.full_name||u.username||'User';
+      const init=fn[0].toUpperCase();
+      document.getElementById('userName').textContent=fn;
+      document.getElementById('userPlan').textContent=(u.plan||'FREE').toUpperCase();
+      document.getElementById('userAv').textContent=init;
+      if(document.getElementById('stpName'))document.getElementById('stpName').textContent=fn;
+      if(document.getElementById('stpPlan'))document.getElementById('stpPlan').textContent='Eagleon '+(u.plan||'Free');
+      if(document.getElementById('stpEmail'))document.getElementById('stpEmail').textContent=u.email||'Account settings';
+      if(document.getElementById('stpAvatar'))document.getElementById('stpAvatar').textContent=init;
+    }
+  }catch(e){}
+}
+
+async function loadHistory(){
+  try{
+    const res=await fetch('/api/sessions');
+    const data=await res.json();
+    const list=document.getElementById('historyList');
+    if(!data.length){
+      list.innerHTML='<div style="padding:20px 10px;text-align:center;color:var(--tx3);font-size:12px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 8px;display:block;color:var(--tx3)" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>No conversations yet</div>';
+      return;
+    }
+    list.innerHTML=data.map(s=>`<div class="hist-item" onclick="loadSession('${s.id}','${escH(s.title)}','${s.agent||'general'}')">
+      <div class="hist-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+      <div class="hist-text"><div class="hist-title">${escH(s.title)}</div><div class="hist-meta">${s.agent||'general'} · ${s.msg_count||0} msgs</div></div>
+      <button class="hist-del" onclick="delSession(event,'${s.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`).join('');
+  }catch(e){console.warn('History load failed',e);}
+}
+
+async function loadSession(id,title,agent){
+  try{
+    const res=await fetch('/api/history/'+id);
+    const msgs=await res.json();
+    state.sessionId=id;state.history=[];
+    clearDOM();
+    document.getElementById('topbarTitle').textContent=title;
+    const ae=document.querySelector('[data-agent="'+agent+'"]');
+    if(ae)selectAgent(ae);
+    msgs.forEach(m=>{
+      const t=m.timestamp?m.timestamp.substr(11,5):'';
+      if(m.role==='user')appendUser(m.content,t);
+      else appendAI(m.content,agent,t);
+      state.history.push({role:m.role,content:m.content});
+    });
+    scrollBot();
+  }catch(e){showToast('Could not load session',false);}
+}
+
+async function delSession(e,id){
+  e.stopPropagation();
+  try{await fetch('/api/sessions/'+id,{method:'DELETE'});await loadHistory();if(state.sessionId===id)newChat();showToast('Conversation deleted');}
+  catch(e){showToast('Delete failed',false);}
+}
+
+/* ══════════════════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════════════════ */
+let sidebarOpen=true;
+function toggleSidebar(){
+  sidebarOpen=!sidebarOpen;
+  document.getElementById('sidebar').classList.toggle('collapsed',!sidebarOpen);
+}
+
+function selectAgent(el){
+  document.querySelectorAll('.agent-item').forEach(a=>a.classList.remove('active'));
+  el.classList.add('active');
+  state.agent=el.dataset.agent;
+  document.getElementById('topbarAgent').textContent=state.agent.toUpperCase();
+  document.getElementById('msgInput').focus();
+}
+
+/* ══════════════════════════════════════════════════════
+   CHAT
+══════════════════════════════════════════════════════ */
+function newChat(){
+  state.sessionId=genId();state.history=[];
+  clearDOM();
+  document.getElementById('topbarTitle').textContent='New Conversation';
+  document.getElementById('msgInput').value='';
+  updateSendBtn();removeUpload();
+}
+
+function clearDOM(){
+  document.getElementById('chatInner').innerHTML=`<div class="empty-state" id="emptyState">
+    <svg class="empty-logo" width="64" height="64" viewBox="0 0 80 80" fill="none"><defs><linearGradient id="clg2" x1="10" y1="0" x2="70" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0c878"/><stop offset="60%" stop-color="#c9a84c"/><stop offset="100%" stop-color="#8a6820"/></linearGradient></defs><path d="M40 12C34 12 22 16 10 26L18 28C14 32 10 38 8 44L20 40C18 48 20 56 24 62L30 54C32 60 36 66 40 70C44 66 48 60 50 54L56 62C60 56 62 48 60 40L72 44C70 38 66 32 62 28L70 26C58 16 46 12 40 12Z" fill="url(#clg2)" opacity=".95"/><path d="M40 10C36 10 30 13 28 18C26 23 28 27 32 29C30 31 29 33 30 35C31 37 33 38 35 38L40 36L45 38C47 38 49 37 50 35C51 33 50 31 48 29C52 27 54 23 52 18C50 13 44 10 40 10Z" fill="url(#clg2)"/><path d="M38 29L44 29L42 34L40 36L38 34Z" fill="#e8c96a"/><circle cx="40" cy="21" r="4" fill="#c9a84c"/><circle cx="40" cy="21" r="2" fill="#0c0c0f" opacity=".8"/></svg>
+    <h1 class="empty-h">How can <span>Eagleon</span> help?</h1>
+    <p class="empty-p">Choose an agent and start a conversation.</p>
+    <div class="suggestions">
+      <div class="sug-card" onclick="fillInput('Write a professional email to my team about project updates')"><div class="sug-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div><div class="sug-title">Write an email</div><div class="sug-desc">Professional update</div></div></div>
+      <div class="sug-card" onclick="fillInput('Write a Python function to sort a list of dictionaries by a key')"><div class="sug-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div><div class="sug-title">Write code</div><div class="sug-desc">Python, JS and more</div></div></div>
+      <div class="sug-card" onclick="fillInput('generate image of a futuristic city at night')"><div class="sug-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div><div><div class="sug-title">Generate image</div><div class="sug-desc">AI art and visuals</div></div></div>
+      <div class="sug-card" onclick="fillInput('search latest news about artificial intelligence 2025')"><div class="sug-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div><div class="sug-title">Search the web</div><div class="sug-desc">Live news and research</div></div></div>
+    </div>
+  </div>`;
+}
+
+async function sendMessage(){
+  const input=document.getElementById('msgInput');
+  const message=input.value.trim();
+  if(!message||state.isLoading)return;
+  const es=document.getElementById('emptyState');if(es)es.remove();
+  const time=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false});
+  let fullMsg=message;
+  if(state.uploadContent)fullMsg='File: '+state.uploadName+'\n\n'+state.uploadContent+'\n\nQuestion: '+message;
+  appendUser(message,time);
+  if(state.history.length===0){
+    const title=message.substring(0,42)+(message.length>42?'...':'');
+    document.getElementById('topbarTitle').textContent=title;
+    fetch('/api/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,agent:state.agent,session_id:state.sessionId})}).catch(()=>{});
+  }
+  state.history.push({role:'user',content:fullMsg});
+  input.value='';input.style.height='auto';updateSendBtn();removeUpload();
+  showTyping();state.isLoading=true;document.getElementById('sendBtn').disabled=true;
+  try{
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:fullMsg,agent:state.agent,session_id:state.sessionId,history:state.history.slice(-10),img_model:localStorage.getItem('eagleon_img_model')||'turbo'})});
+    const data=await res.json();
+    removeTyping();
+    if(data.error){appendAI('Error: '+data.error,state.agent,time,false);}
+    else{
+      const r=data.response;
+      let html='';
+      let plainText=r.text||'';
+
+      if(r.type==='image'&&r.url){
+        html=imgBlock(r.url,r.text);
+        plainText=r.text||'Generated image';
+
+      } else if(r.type==='ai_video'&&r.url){
+        html=videoBlock(r.url,r.text,'ai');
+        plainText=r.text||'Generated video';
+
+      } else if(r.type==='ai_video_links'){
+        html=aiVideoLinksBlock(r);
+        plainText=`AI Video tools for: ${r.prompt}`;
+
+      } else if(r.type==='stock_videos'){
+        html=stockVideoBlock(r);
+        plainText=`Stock videos for: ${r.query}`;
+
+      } else if(r.type==='youtube_results'){
+        html=youtubeBlock(r);
+        plainText=`YouTube results for: ${r.query}`;
+
+      } else if(r.type==='youtube_link'){
+        html=`<div class="search-block"><div class="search-header">🎬 YouTube Search</div><div style="padding:12px 14px">${fmtMd(r.text||'')}<br><br><a href="${r.url}" target="_blank" class="img-dl-btn" style="display:inline-flex">Open YouTube Search ↗</a></div></div>`;
+        plainText=r.text||'YouTube link';
+
+      } else if(r.type==='video_error'){
+        html=`<div class="search-block"><div class="search-header">⚠️ Video</div><div style="padding:12px 14px">${fmtMd(r.text||'')}</div></div>`;
+        plainText=r.text||'';
+
+      } else if(r.type==='search'){
+        html='<div class="search-block"><div class="search-header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Web Search Results</div><div style="padding:12px 14px">'+fmtMd(r.text)+'</div></div>';
+      } else {
+        html=fmtMd(r.text||'');
+      }
+      appendAI(html,state.agent,data.timestamp||time,true,plainText);
+      state.history.push({role:'assistant',content:plainText});
+    }
+    await loadHistory();
+  }catch(e){removeTyping();appendAI('Connection error. Please ensure Flask is running on port 5000.',state.agent,time);}
+  finally{state.isLoading=false;document.getElementById('sendBtn').disabled=false;scrollBot();}
+}
+
+function appendUser(text,time){
+  const el=document.createElement('div');el.className='msg-group';
+  const init=(document.getElementById('userAv').textContent||'U')[0].toUpperCase();
+  el.innerHTML=`<div class="msg-user"><div class="msg-user-inner"><div class="msg-user-header"><span class="msg-user-name">You</span><span class="msg-user-time">${time}</span></div><div class="msg-bubble-user">${escH(text)}</div><div class="msg-actions"><button class="msg-act-btn" onclick="cpTxt(this,${JSON.stringify(text)})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button></div></div><div class="msg-user-av">${init}</div></div>`;
+  document.getElementById('chatInner').appendChild(el);scrollBot();
+}
+
+function appendAI(content,agent,time,isHtml=false,plainText=null){
+  const el=document.createElement('div');el.className='msg-group';
+  // Use provided plainText, or strip HTML, or use content as-is
+  const plain = plainText !== null ? plainText : (isHtml ? content.replace(/<[^>]+>/g,'') : content);
+  const mid='msg_'+Date.now();
+  el.innerHTML=`<div class="msg-ai"><div class="msg-av"><svg width="16" height="16" viewBox="0 0 80 80" fill="none"><defs><linearGradient id="alg${mid}" x1="10" y1="0" x2="70" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0c878"/><stop offset="100%" stop-color="#8a6820"/></linearGradient></defs><path d="M40 12C34 12 22 16 10 26L18 28C14 32 10 38 8 44L20 40C18 48 20 56 24 62L30 54C32 60 36 66 40 70C44 66 48 60 50 54L56 62C60 56 62 48 60 40L72 44C70 38 66 32 62 28L70 26C58 16 46 12 40 12Z" fill="url(#alg${mid})"/></svg></div>
+  <div class="msg-ai-body"><div class="msg-ai-header"><span class="msg-ai-name">Eagleon</span><span class="msg-agent-tag">${agent.toUpperCase()}</span><span class="msg-time">${time}</span></div>
+  <div class="msg-bubble-ai" id="${mid}">${isHtml?content:escH(content)}</div>
+  <div class="msg-actions">
+    <button class="msg-act-btn" onclick="cpTxt(this,${JSON.stringify(plain)})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>Copy</button>
+    <button class="msg-act-btn" id="listen_${mid}" onclick="toggleListen(this,'${mid}')">${LISTEN_ICON}</button>
+    <button class="msg-act-btn" onclick="regenerate()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>Retry</button>
+  </div></div></div>`;
+  document.getElementById('chatInner').appendChild(el);
+  const listenBtn=el.querySelector('#listen_'+mid);
+  if(listenBtn)listenBtn._listenText=plain;
+  el.querySelectorAll('pre code').forEach(block=>{
+    const pre=block.parentElement;
+    if(!pre.parentElement.classList.contains('code-block')){
+      const lang=(block.className.match(/language-(\w+)/)||[])[1]||'code';
+      const w=document.createElement('div');w.className='code-block';
+      w.innerHTML=`<div class="code-header"><span class="code-lang">${lang}</span><button class="code-copy-btn" onclick="cpCode(this)">Copy</button></div>`;
+      pre.parentNode.insertBefore(w,pre);w.appendChild(pre);
+    }
+  });
+  scrollBot();
+}
+
+function imgBlock(url, cap){
+  const id = 'img_' + Date.now();
+  const safeCap = cap || 'Generated image';
+
+  // If already a data URL or local path — show directly, no spinner needed
+  if(url.startsWith('data:') || url.startsWith('/static')){
+    return `<div class="img-block">
+      <img src="${url}" alt="Generated image" style="width:100%;display:block;max-height:480px;object-fit:contain;background:var(--el)">
+      <div class="img-block-footer">
+        <span>${safeCap}</span>
+        <a class="img-dl-btn" href="${url}" download="eagleon-image.png" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </a>
+      </div>
+    </div>`;
+  }
+
+  // External URL — use spinner + retry
+  return `<div class="img-block" id="${id}">
+    <div class="img-loading" id="${id}_load">
+      <div class="img-spinner"></div>
+      <span>Generating image…</span>
+    </div>
+    <img src="${url}" style="display:none" alt="Generated image" id="${id}_img"
+      onload="imgLoaded('${id}')"
+      onerror="imgRetry('${id}','${url.replace(/'/g,"\\'")}',0)">
+    <div class="img-block-footer">
+      <span>${safeCap}</span>
+      <a class="img-dl-btn" href="${url}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Open / Download
+      </a>
+    </div>
+  </div>`;
+}
+
+
+// ── VIDEO BLOCKS ────────────────────────────────────────
+
+function aiVideoLinksBlock(r){
+  const cards = r.links.map(l=>`
+    <a href="${l.url}" target="_blank" class="ai-video-card">
+      <div class="ai-video-icon">${l.icon}</div>
+      <div class="ai-video-info">
+        <div class="ai-video-name">${l.name}</div>
+        <div class="ai-video-desc">${l.desc}</div>
+      </div>
+      <div class="ai-video-arrow">↗</div>
+    </a>`).join('');
+  return `
+    <div class="search-block">
+      <div class="search-header">🎬 AI Video Tools — "${r.prompt}"</div>
+      <div style="padding:12px 14px">
+        <p style="color:var(--tx2);font-size:13px;margin:0 0 12px">In websites pe jakar free AI video banao — prompt paste karo aur download karo:</p>
+        <div class="ai-video-grid">${cards}</div>
+      </div>
+    </div>`;
+}
+
+function videoBlock(url, cap, type){
+  return `<div class="vid-block">
+    <video controls playsinline style="width:100%;border-radius:10px 10px 0 0;background:#000;max-height:360px">
+      <source src="${url}" type="video/mp4">
+      Your browser does not support video.
+    </video>
+    <div class="img-block-footer">
+      <span>${cap||'Generated video'}</span>
+      <a class="img-dl-btn" href="${url}" download="eagleon-video.mp4" target="_blank">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download
+      </a>
+    </div>
+  </div>`;
+}
+
+function stockVideoBlock(r){
+  const notice = r.notice ? `<div class="vid-notice">${r.notice}</div>` : '';
+  const cards = r.videos.map(v=>`
+    <div class="vid-card">
+      <div class="vid-thumb" onclick="playStockVideo(this,'${v.url}')" style="background-image:url('${v.thumb}')">
+        <div class="vid-play-btn">▶</div>
+        <span class="vid-dur">${v.duration}s</span>
+      </div>
+      <div class="vid-info">
+        <div class="vid-title">${v.title||'Video'}</div>
+        <div class="vid-meta">${v.source} · ${v.author||''}</div>
+      </div>
+      <a href="${v.web_url}" target="_blank" class="vid-open-btn">Open ↗</a>
+    </div>`).join('');
+  return `<div class="vid-results">
+    ${notice}
+    <div class="vid-results-head">🎬 ${r.source} — "${r.query}"</div>
+    <div class="vid-grid">${cards}</div>
+  </div>`;
+}
+
+function youtubeBlock(r){
+  const cards = r.videos.map(v=>`
+    <div class="vid-card" onclick="openYT('${v.embed}',this)">
+      <div class="vid-thumb" style="background-image:url('${v.thumb}')">
+        <div class="vid-play-btn" style="background:#ff0000">▶</div>
+      </div>
+      <div class="vid-info">
+        <div class="vid-title">${v.title}</div>
+        <div class="vid-meta">${v.channel} · ${v.date}</div>
+      </div>
+    </div>`).join('');
+  return `<div class="vid-results">
+    <div class="vid-results-head">▶️ YouTube — "${r.query}"</div>
+    <div class="vid-grid">${cards}</div>
+  </div>`;
+}
+
+function playStockVideo(el, url){
+  const container = el.parentElement;
+  container.innerHTML=`<video controls autoplay playsinline style="width:100%;border-radius:8px 8px 0 0;background:#000;max-height:200px"><source src="${url}" type="video/mp4">No support</video>`;
+}
+
+function openYT(embedUrl, card){
+  // Replace card grid with embedded player
+  const grid = card.closest('.vid-grid');
+  const player = document.createElement('div');
+  player.style.cssText='width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;margin-bottom:10px';
+  player.innerHTML=`<iframe width="100%" height="100%" src="${embedUrl}?autoplay=1" frameborder="0" allow="autoplay;encrypted-media" allowfullscreen></iframe>`;
+  grid.parentElement.insertBefore(player, grid);
+}
+
+function imgLoaded(id){
+  const load = document.getElementById(id+'_load');
+  const img  = document.getElementById(id+'_img');
+  if(load) load.style.display='none';
+  if(img)  img.style.display='block';
+}
+
+function imgRetry(id, url, attempt){
+  if(attempt >= 4){
+    // Final failure
+    const load = document.getElementById(id+'_load');
+    if(load) load.innerHTML = `<div style="padding:20px;text-align:center;color:var(--tx3)">
+      ❌ Image could not load.
+      <br><a href="${url}" target="_blank" style="color:var(--gold);font-size:12px;margin-top:6px;display:inline-block">Try opening directly ↗</a>
+    </div>`;
+    return;
+  }
+  // Faster retries: 2s, 4s, 7s, 11s
+  const delays = [2000, 4000, 7000, 11000];
+  const load = document.getElementById(id+'_load');
+  if(load){
+    const dots = attempt+1;
+    load.innerHTML = `<div class="img-spinner"></div><span>Loading image${'.'.repeat(dots)} (${attempt+1}/4)</span>`;
+  }
+  setTimeout(()=>{
+    const img = document.getElementById(id+'_img');
+    if(!img) return;
+    // Add cache-buster so browser actually re-requests
+    const sep = url.includes('?') ? '&' : '?';
+    img.src = url + sep + '_r=' + Date.now();
+  }, delays[attempt]);
+}
+function fmtMd(text){
+  if(!text)return'';
+  let t=escH(text);
+  t=t.replace(/```(\w*)\n?([\s\S]*?)```/g,(_,lang,code)=>{const l=lang||'code';return`<div class="code-block"><div class="code-header"><span class="code-lang">${l}</span><button class="code-copy-btn" onclick="cpCode(this)">Copy</button></div><pre><code class="language-${l}">${code.trim()}</code></pre></div>`;});
+  t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+  t=t.replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+  t=t.replace(/^---$/gm,'<hr>');
+  t=t.replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>');
+  t=t.replace(/^[\*\-] (.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>`<ul>${m}</ul>`);
+  t=t.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  t=t.split(/\n\n+/).map(p=>{p=p.trim();if(!p)return'';if(p.startsWith('<'))return p;return`<p>${p.replace(/\n/g,'<br>')}</p>`;}).join('');
+  return t;
+}
+
+function showTyping(){
+  removeTyping();
+  const el=document.createElement('div');el.id='typingIndicator';el.className='msg-group';
+  el.innerHTML=`<div class="typing-indicator"><div class="msg-av"><svg width="16" height="16" viewBox="0 0 80 80" fill="none"><defs><linearGradient id="tlg2" x1="10" y1="0" x2="70" y2="80" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f0c878"/><stop offset="100%" stop-color="#8a6820"/></linearGradient></defs><path d="M40 12C34 12 22 16 10 26L18 28C14 32 10 38 8 44L20 40C18 48 20 56 24 62L30 54C32 60 36 66 40 70C44 66 48 60 50 54L56 62C60 56 62 48 60 40L72 44C70 38 66 32 62 28L70 26C58 16 46 12 40 12Z" fill="url(#tlg2)"/></svg></div><div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  document.getElementById('chatInner').appendChild(el);scrollBot();
+}
+function removeTyping(){const el=document.getElementById('typingIndicator');if(el)el.remove();}
+
+/* ══════════════════════════════════════════════════════
+   VOICE INPUT
+══════════════════════════════════════════════════════ */
+function toggleVoice(){
+  if(!('webkitSpeechRecognition'in window)&&!('SpeechRecognition'in window)){showToast('Voice input requires Chrome',false);return;}
+  if(state.isVoice){stopVoice();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const rec=new SR();rec.lang='en-US';rec.continuous=false;rec.interimResults=true;
+  rec.onstart=()=>{state.isVoice=true;state.voiceRec=rec;document.getElementById('voicePulse').classList.add('active');document.getElementById('voiceBtn').classList.add('active');};
+  rec.onresult=e=>{const t=Array.from(e.results).map(r=>r[0].transcript).join('');document.getElementById('msgInput').value=t;updateSendBtn();autoResize(document.getElementById('msgInput'));};
+  rec.onend=()=>{state.isVoice=false;state.voiceRec=null;document.getElementById('voicePulse').classList.remove('active');document.getElementById('voiceBtn').classList.remove('active');};
+  rec.onerror=e=>{stopVoice();showToast('Voice error: '+e.error,false);};
+  rec.start();
+}
+function stopVoice(){if(state.voiceRec)try{state.voiceRec.stop();}catch(e){}state.isVoice=false;state.voiceRec=null;document.getElementById('voicePulse').classList.remove('active');document.getElementById('voiceBtn').classList.remove('active');}
+
+/* ══════════════════════════════════════════════════════
+   FILE UPLOAD
+══════════════════════════════════════════════════════ */
+function triggerUpload(){document.getElementById('fileInput').click();}
+async function handleFileUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  const fd=new FormData();fd.append('file',file);
+  try{
+    const res=await fetch('/api/upload',{method:'POST',body:fd});
+    const data=await res.json();
+    state.uploadContent=data.content||'[Binary or large file]';state.uploadName=file.name;
+    document.getElementById('uploadName').textContent=file.name;
+    document.getElementById('uploadSize').textContent=fmtBytes(file.size);
+    document.getElementById('uploadPreview').style.display='flex';
+    document.getElementById('msgInput').placeholder='Ask about '+file.name+'...';
+    document.getElementById('msgInput').focus();showToast('File "'+file.name+'" ready');
+  }catch(e){showToast('Upload failed',false);}
+  e.target.value='';
+}
+function removeUpload(){state.uploadContent=null;state.uploadName=null;document.getElementById('uploadPreview').style.display='none';document.getElementById('msgInput').placeholder='Message Eagleon...';}
+
+/* ══════════════════════════════════════════════════════
+   SETTINGS
+══════════════════════════════════════════════════════ */
+function stpGo(el){
+  document.querySelectorAll('.stp-ni').forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+  const sec=el.dataset.s;
+  document.querySelectorAll('.stp-sec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('stp-'+sec).classList.add('on');
+  document.getElementById('stpContent').scrollTop=0;
+}
+function sgClick(btn){btn.closest('.sg-ctrl').querySelectorAll('.sg-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+function stpToggle(el,key){el.classList.toggle('on');state.settings[key]=el.classList.contains('on');}
+function stpSave(){
+  localStorage.setItem('eagleon_theme', document.documentElement.getAttribute('data-theme'));
+  document.getElementById('stpSaveStatus').textContent='Saved ✓';
+  document.getElementById('stpSaveStatus').style.color='#4ade80';
+  setTimeout(()=>{document.getElementById('stpSaveStatus').textContent='All changes saved';document.getElementById('stpSaveStatus').style.color='';},2000);
+  showToast('Settings saved');
+}
+function confirmDelAll(){
+  if(confirm('Delete ALL conversation history permanently?\nThis cannot be undone.')){
+    fetch('/api/sessions').then(r=>r.json()).then(sess=>Promise.all(sess.map(s=>fetch('/api/sessions/'+s.id,{method:'DELETE'})))).then(()=>{newChat();loadHistory();showToast('All chats deleted');});
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   CUSTOM AGENT
+══════════════════════════════════════════════════════ */
+async function saveCustomAgent(){
+  const name=document.getElementById('agentName').value.trim();
+  const instr=document.getElementById('agentInstructions').value.trim();
+  if(!name){showToast('Please enter a name',false);return;}
+  try{
+    await fetch('/api/custom-agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,instructions:instr,tone:document.getElementById('agentTone').value,focus:document.getElementById('agentFocus').value})});
+    closeModal('customAgentModal');showToast('Agent "'+name+'" created!');
+  }catch(e){showToast('Failed to save',false);}
+}
+
+/* ══════════════════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════════════════ */
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,160)+'px';}
+function updateSendBtn(){document.getElementById('sendBtn').disabled=!document.getElementById('msgInput').value.trim();}
+function scrollBot(){if(!state.settings.scroll)return;const a=document.getElementById('chatArea');setTimeout(()=>{a.scrollTop=a.scrollHeight;},50);}
+function fillInput(t){const i=document.getElementById('msgInput');i.value=t;i.focus();autoResize(i);updateSendBtn();}
+function insertImagePrompt(){fillInput('generate image of ');}
+function quickAction(type){
+  const prompts={
+    image:'generate image of ',
+    youtube:'search youtube for ',
+    stock:'find stock video of ',
+    aivideo:'generate ai video of ',
+    code:'write code for ',
+    search:'search the web for '
+  };
+  const inp=document.getElementById('msgInput');
+  inp.value=prompts[type]||'';
+  inp.focus();
+  // Move cursor to end
+  inp.setSelectionRange(inp.value.length,inp.value.length);
+  autoResize(inp);
+  updateSendBtn();
+  // Highlight chip briefly
+  document.querySelectorAll('.q-chip').forEach(c=>c.classList.remove('active-chip'));
+}
+function clearChat(){if(confirm('Clear this conversation?'))newChat();}
+function regenerate(){const last=state.history.filter(h=>h.role==='user').pop();if(last){fillInput(last.content);sendMessage();}}
+function cpTxt(btn,text){navigator.clipboard.writeText(text).then(()=>{const o=btn.innerHTML;btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Copied!';setTimeout(()=>{btn.innerHTML=o;},1500);});}
+function cpCode(btn){const code=btn.closest('.code-block').querySelector('code').textContent;navigator.clipboard.writeText(code).then(()=>{btn.textContent='Copied!';setTimeout(()=>{btn.textContent='Copy';},1500);});}
+function fmtBytes(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(1)+' MB';}
+function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function showToast(msg,good=true){
+  const t=document.getElementById('toast');
+  const ic=good?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>';
+  t.innerHTML=ic+msg;
+  t.className='toast'+(good?' gold':'')+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Image model preference
+function saveImgModel(val){
+  localStorage.setItem('eagleon_img_model', val);
+  showToast('Image model: ' + val);
+}
+
+// Load saved img model on settings open
+function loadImgModel(){
+  const saved = localStorage.getItem('eagleon_img_model') || 'turbo';
+  const sel = document.getElementById('imgModelSel');
+  if(sel) sel.value = saved;
+  return saved;
+}
+
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id === 'settingsModal') loadImgModel();
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function closeModalOutside(id,e){if(e.target.id===id)closeModal(id);}
+</script>
+</body>
+</html>
